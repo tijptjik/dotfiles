@@ -188,6 +188,11 @@ else
     echo 'systemd-tmpfiles not found, skipping crash dumps.'
 end
 
+if command -q abrt-action-trim-files; and test -d /var/spool/abrt
+    echo 'Trimming saved ABRT crash reports to 1 GiB...'
+    cleanup_run sudo abrt-action-trim-files -d 1g:/var/spool/abrt
+end
+
 if test $cleanup_automatic -eq 0
     echo "Cleaning up Docker images..."
     if command -v docker &> /dev/null
@@ -226,6 +231,14 @@ else
     if command -q dnf
         cleanup_cache DNF sudo dnf clean all
     end
+end
+
+# Fedora upgrades can leave DNF4 and DNF5 installed with separate caches.
+if command -q dnf4; and command -q dnf; and not test (command -s dnf4) -ef (command -s dnf)
+    cleanup_run sudo dnf4 clean all
+end
+if command -q dnf5; and test -d "$cache_root/libdnf5"
+    cleanup_run dnf5 clean all
 end
 
 if test $cleanup_failures -gt 0

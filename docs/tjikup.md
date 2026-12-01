@@ -121,7 +121,8 @@ The first run is due immediately. This is checked when Tjikup runs; it does not
 create a separate timer. `--skip-package-updates` and file-only applies exclude it.
 
 Automatic cleanup clears package/browser caches, thumbnails, closed Spotify's
-media cache and unlocked systemd coredumps. It keeps Docker images, installed
+media cache and unlocked systemd coredumps. It trims ABRT crash reports to
+1 GiB and cleans the separate legacy DNF4 and user DNF5 caches when present. It keeps Docker images, installed
 packages, kernels, clipboard history and journal logs. Flatpak repair stays
 manual. It runs as the normal user, using `sudo -n` for system caches.
 `reclaim-diskspace --automatic --dry-run` previews this scope; invoking the

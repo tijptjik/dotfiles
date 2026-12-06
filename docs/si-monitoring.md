@@ -27,6 +27,19 @@ The Storage link targets https://storage.type.hk.
 
 ## Configuration and deployment
 
+SnapRAID maintenance pauses its configured media writers. On December 6, the
+Sunday 08:00 scrub of 25% of the array kept eleven containers paused for over
+eight hours, causing the dashboard probes to time out. The managed policy now
+checks 4% nightly at 00:30 Hong Kong time, retains the seven-day age filter, and
+skips missed timer windows. Each scrub has a three-hour start timeout and a
+ten-minute graceful stop allowance. Synctjik resumes its owned pauses on exit,
+including through the service's `ExecStopPost` hook. An interrupted scrub retains
+the failure gate until a later scrub succeeds, preventing an intervening sync.
+
+Feishin uses the managed `dockers/feishin/Dockerfile` to serve its pinned upstream
+application assets with NGINX 1.30.7. Rebuild that image with `docker compose build
+feishin` when changing its pinned base or application digest.
+
 The Compose template and port definitions are managed by dotjik.
 `native/home/files/dockers/homepage/*.yaml` are versioned starter configuration files; the
 running app reads its writable copy in `/mnt/storage/meta/appData/homepage`.

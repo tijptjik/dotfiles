@@ -549,10 +549,9 @@ services:
 
   feishin:
     container_name: feishin
-    image: 'ghcr.io/jeffvli/feishin:latest'
-    # Hold until the image includes the NGINX security fixes.
-    profiles: [feishin-maintenance]
-    restart: "no"
+    build:
+      context: ./feishin
+    restart: unless-stopped
     environment:
       SERVER_NAME: Navidrome            # pre-defined server name
       SERVER_LOCK: true                 # When true AND name/type/url are set, only username/password can be toggled

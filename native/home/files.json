@@ -5409,6 +5409,21 @@
     "group": "base"
   },
   {
+    "path": "{{ user.home }}/dockers/feishin",
+    "when": "hostname in [\"si\"]",
+    "kind": "directory",
+    "mode": "0755",
+    "group": "base"
+  },
+  {
+    "path": "{{ user.home }}/dockers/feishin/Dockerfile",
+    "when": "hostname in [\"si\"]",
+    "kind": "file",
+    "source": "files/dockers/feishin/Dockerfile",
+    "mode": "0644",
+    "group": "base"
+  },
+  {
     "path": "{{ user.home }}/dockers/lidarr-ffmpeg",
     "when": "hostname in [\"si\"]",
     "kind": "directory",

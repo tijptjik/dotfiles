@@ -91,6 +91,6 @@
   ],
   "log_dir": "/var/log/si-snapraid-maintenance",
   "snapraid_config": "/etc/snapraid.conf",
-  "scrub_percent": 25,
+  "scrub_percent": 4,
   "scrub_age_days": 7
 }

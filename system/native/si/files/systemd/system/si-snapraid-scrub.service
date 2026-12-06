@@ -9,7 +9,8 @@ After=docker.service si-snapraid-resume.service
 Type=oneshot
 ExecStart=/usr/local/bin/synctjik snapraid scrub
 ExecStopPost=/usr/local/bin/synctjik snapraid resume
-TimeoutStartSec=infinity
+# Bound the writer pause, including time spent waiting for maintenance locks.
+TimeoutStartSec=3h
 TimeoutStopSec=10min
 KillSignal=SIGINT
 Nice=10

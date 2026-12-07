@@ -349,6 +349,7 @@ services:
     restart: unless-stopped
     environment:
       <<: *common-env
+      SHELFMARK_API_KEY: {{ secret("f4f897ad-4295-46c6-a941-b519010c587c") | compose_quote }}
     ports:
      - {{ ports.shelfmark }}:{{ ports.shelfmark }}
     volumes:

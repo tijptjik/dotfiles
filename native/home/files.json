@@ -5424,6 +5424,29 @@
     "group": "base"
   },
   {
+    "path": "{{ user.home }}/dockers/grimmory",
+    "when": "hostname in [\"si\"]",
+    "kind": "directory",
+    "mode": "0755",
+    "group": "base"
+  },
+  {
+    "path": "{{ user.home }}/dockers/grimmory/Dockerfile",
+    "when": "hostname in [\"si\"]",
+    "kind": "file",
+    "source": "files/dockers/grimmory/Dockerfile",
+    "mode": "0644",
+    "group": "base"
+  },
+  {
+    "path": "{{ user.home }}/dockers/grimmory/shelf-ownership.patch",
+    "when": "hostname in [\"si\"]",
+    "kind": "file",
+    "source": "files/dockers/grimmory/shelf-ownership.patch",
+    "mode": "0644",
+    "group": "base"
+  },
+  {
     "path": "{{ user.home }}/dockers/lidarr-ffmpeg",
     "when": "hostname in [\"si\"]",
     "kind": "directory",

@@ -1,0 +1,73 @@
+diff --git a/backend/src/main/java/org/booklore/service/book/BookUpdateService.java b/backend/src/main/java/org/booklore/service/book/BookUpdateService.java
+index e669815..7558823 100644
+--- a/backend/src/main/java/org/booklore/service/book/BookUpdateService.java
++++ b/backend/src/main/java/org/booklore/service/book/BookUpdateService.java
+@@ -285,10 +285,10 @@ public class BookUpdateService {
+                 .collect(Collectors.toSet());
+ 
+         if (!userShelfIds.containsAll(shelfIdsToAssign)) {
+-            throw ApiError.GENERIC_UNAUTHORIZED.createException("Cannot assign shelves that do not belong to the user.");
++            throw ApiError.FORBIDDEN.createException("Cannot assign shelves that do not belong to the user.");
+         }
+         if (!userShelfIds.containsAll(shelfIdsToUnassign)) {
+-            throw ApiError.GENERIC_UNAUTHORIZED.createException("Cannot unassign shelves that do not belong to the user.");
++            throw ApiError.FORBIDDEN.createException("Cannot unassign shelves that do not belong to the user.");
+         }
+     }
+ 
+diff --git a/backend/src/test/java/org/booklore/service/book/BookUpdateServiceTest.java b/backend/src/test/java/org/booklore/service/book/BookUpdateServiceTest.java
+index 0f8461f..c233449 100644
+--- a/backend/src/test/java/org/booklore/service/book/BookUpdateServiceTest.java
++++ b/backend/src/test/java/org/booklore/service/book/BookUpdateServiceTest.java
+@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
+ import org.mockito.InjectMocks;
+ import org.mockito.Mock;
+ import org.mockito.MockitoAnnotations;
++import org.springframework.http.HttpStatus;
+ 
+ import java.util.*;
+ 
+@@ -340,6 +341,10 @@ class BookUpdateServiceTest {
+         Set<Long> assignIds = new HashSet<>(Collections.singletonList(99L));
+         Set<Long> unassignIds = new HashSet<>();
+ 
+-        assertThrows(APIException.class, () -> bookUpdateService.assignShelvesToBooks(bookIds, assignIds, unassignIds));
++        assertEquals(HttpStatus.FORBIDDEN, assertThrows(APIException.class,
++                () -> bookUpdateService.assignShelvesToBooks(bookIds, assignIds, unassignIds)).getStatus());
++        assertEquals(HttpStatus.FORBIDDEN, assertThrows(APIException.class,
++                () -> bookUpdateService.assignShelvesToBooks(bookIds, Set.of(), Set.of(99L))).getStatus());
++        verify(bookRepository, never()).saveAll(anyList());
+     }
+ }
+diff --git a/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.spec.ts b/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.spec.ts
+index 60917a7..0804f8c 100644
+--- a/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.spec.ts
++++ b/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.spec.ts
+@@ -222,8 +222,9 @@ describe('ShelfAssignerComponent', () => {
+     const {component, updateBookShelves, loadingService, loader, messageService, dialogRef, translate} = createHarness({
+       book: createBook({
+         id: 11,
+-        shelves: [existing, removed],
++        shelves: [existing, removed, createShelf({id: 4, userId: 8})],
+       }),
++      shelves: [existing, added, removed, createShelf({id: 4, userId: 8})],
+     });
+ 
+     component.selectedShelves = [existing, added];
+diff --git a/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.ts b/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.ts
+index 062fb19..ce7ce1a 100644
+--- a/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.ts
++++ b/frontend/src/app/features/book/components/shelf-assigner/shelf-assigner.component.ts
+@@ -109,9 +109,10 @@ export class ShelfAssignerComponent {
+ 
+   private getIdsToUnAssign(book: Book, idsToAssign: Set<number | undefined>): Set<number> {
+     const idsToUnassign = new Set<number>();
++    const ownedShelfIds = new Set(this.shelves().map(shelf => shelf.id));
+     book.shelves?.forEach(shelf => {
+-      if (!idsToAssign.has(shelf.id)) {
+-        idsToUnassign.add(shelf.id!);
++      if (shelf.id != null && ownedShelfIds.has(shelf.id) && !idsToAssign.has(shelf.id)) {
++        idsToUnassign.add(shelf.id);
+       }
+     });
+     return idsToUnassign;

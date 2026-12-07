@@ -461,7 +461,8 @@ services:
 
   grimmory:
     container_name: grimmory
-    image: grimmory/grimmory:latest
+    build:
+      context: ./grimmory
     restart: unless-stopped
     depends_on:
       mariadb:

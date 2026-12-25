@@ -129,6 +129,9 @@ services:
     container_name: homepage
     image: ghcr.io/gethomepage/homepage:latest
     restart: unless-stopped
+    healthcheck:
+      # The entrypoint fixes .next ownership before starting the server.
+      start_period: 90s
     environment:
       <<: *common-env
       HOMEPAGE_ALLOWED_HOSTS: home.type.hk,localhost:{{ ports.homepage }},127.0.0.1:{{ ports.homepage }}

@@ -162,8 +162,9 @@
     "state": "/var/lib/si-app-updates",
     "max_backup_age_seconds": 86400,
     "image_workers": 3,
+    "build_timeout_seconds": 1200,
     "frozen_services": {},
-    "timeout_seconds": 1200,
+    "timeout_seconds": 2400,
     "lock": "/run/lock/si-app-updates.lock",
     "backup_lock": "/run/lock/si-app-backup.lock"
   }

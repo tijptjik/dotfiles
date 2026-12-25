@@ -27,9 +27,13 @@ commands and explicitly requested Fedora release upgrades are outside this guard
 
 The updater targets `/home/m/dockers/docker-compose.yaml` and only services
 already running in that Compose project. It pulls their configured image tags
-and rebuilds local build services (currently Lidarr) with `--pull`. Up to three
+and rebuilds local build services (currently Grimmory) with `--pull`. Up to three
 image preparation jobs run concurrently, and status rows appear as each finishes.
 Container recreation starts only after preparation finishes and stays sequential.
+Si allows 20 minutes per build and 40 minutes for the whole update pass.
+The native updater reads `updates.build_timeout_seconds`, defaulting to five
+minutes when omitted. Homepage receives a 90-second startup grace period for
+its entrypoint's ownership repair, while retaining the image's health probe.
 Digest-pinned images remain pinned. Ephemera is a frozen final release: its running container
 is retained and the updater never pulls, builds, or recreates it. A failed pull/build leaves the current
 container in place and reports a warning. There is no automatic image pruning.

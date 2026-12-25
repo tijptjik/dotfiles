@@ -21,6 +21,8 @@ sudo /usr/local/lib/tjikup/tjikup system update-apps | while read -l event
     set -l icon '✓'
     if test "$fields[1]" = WARN
         set icon '!'
+    else if test "$fields[1]" = FAILED
+        set icon '✗'
     else if string match -q "checking images; *" -- "$fields[3]"
         set icon '...'
     else if contains -- "$fields[3]" "checking image" "downloading update" "no sessions; installing" "recreating"

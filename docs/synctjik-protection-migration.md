@@ -15,8 +15,16 @@ changes with an older binary. Preserve the old executable until its jobs finish.
 
 Use `synctjik protection-migration --policy POLICY -- COMMAND...` for the reviewed
 file cutover: it takes the existing locks, checks workers, and holds the locks
-through COMMAND. Busy workers return 75. No worker is stopped or restarted and
-no timer is enabled. Tjikup workflow and standalone file selection invoke the native guard for both
+through COMMAND. Busy workers return 75. During systemd's retry delay, the
+updated guard treats `activating/auto-restart` as idle only when both `MainPID`
+and `ControlPID` are explicitly zero. A held lock still blocks the apply.
+Older builds can return 75 for the entire retry delay. To check readiness
+without applying files on Fi, run
+`synctjik protection-migration --policy native/protection-migration/home-fi.json`
+from the Dotjik root. This does not verify backup freshness.
+
+No worker is stopped or restarted and no timer is enabled. Tjikup workflow
+and standalone file selection invoke the native guard for both
 home and system apply when a checkout migration policy is present. The shared
 interface is `apps/tjikup/src/workflow_files/protection.rs`; it delegates all
 protection policy and lock handling to Synctjik. `scripts/protection-cutover.sh`

@@ -10,6 +10,18 @@
       "{home}/.local/bin/obsidian-appimage": "{prefix}/Obsidian-{version}{arm_suffix}.AppImage"
     }
   },
+  "voxtype-gguf-worker": {
+    "repository": "peteonrails/voxtype",
+    "asset": "voxtype-{version}-linux-x86_64-vulkan.gguf-worker",
+    "latest": true,
+    "kind": "raw",
+    "binary": "voxtype-gguf-worker",
+    "prefix": "/opt/voxtype-gguf-worker/{version}",
+    "links": {
+      "/usr/local/bin/voxtype-gguf-worker": "{prefix}/voxtype-gguf-worker"
+    },
+    "privileged": true
+  },
   "voxtype": {
     "repository": "peteonrails/voxtype",
     "asset": "voxtype-{version}-linux-x86_64-vulkan",

@@ -1436,6 +1436,14 @@
     "group": "voxtype"
   },
   {
+    "path": "{{ user.home }}/.config/systemd/user/voxtype.service.d/li.conf",
+    "when": "hostname == \"li\"",
+    "kind": "file",
+    "source": "files/.config/systemd/user/voxtype.service.d/li.conf",
+    "mode": "0644",
+    "group": "voxtype"
+  },
+  {
     "path": "{{ user.home }}/.config/voxtype/config.toml",
     "when": "is_client",
     "kind": "file",

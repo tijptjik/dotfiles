@@ -6,6 +6,10 @@
 setup_logging linux-install-voxtype
 step_run_quiet "Voxtype" tjikup workflow install voxtype
 or exit $status
+{% if hostname == "li" -%}
+step_run_quiet "Voxtype worker" tjikup workflow install voxtype-gguf-worker
+or exit $status
+{% endif -%}
 set -l model parakeet-ultra-Q8_0.gguf
 if not test -s "$HOME/.local/share/voxtype/models/$model"
     step_run_quiet "Voxtype model" "$HOME/.local/bin/voxtype" setup --download --model "$model"

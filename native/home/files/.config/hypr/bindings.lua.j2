@@ -211,15 +211,15 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { loc
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
 
 -- #######################
--- KEY BINDINGS : HYPRVOICE
+-- KEY BINDINGS : VOXTYPE
 -- #######################
 
 -- Right Alt is keycode 108 (ISO_Level3_Shift / Mod5); tap to toggle dictation.
 hl.bind("code:108", function()
-    helpers.toggle_hyprvoice()
+    helpers.toggle_voxtype()
 end, { dont_inhibit = true })
-hl.bind(super("code:9", "CAPS", "CTRL"), hl.dsp.exec_cmd("$HOME/.local/bin/hyprvoice cancel"), { dont_inhibit = true })
-hl.bind(super("code:9", "CAPS", "SHIFT"), hl.dsp.exec_cmd("uwsm app -- kitty -- $HOME/.local/bin/hyprvoice configure"), { dont_inhibit = true })
+hl.bind(super("code:9", "CAPS", "CTRL"), hl.dsp.exec_cmd("$HOME/.local/bin/voxtype record cancel"), { dont_inhibit = true })
+hl.bind(super("code:9", "CAPS", "SHIFT"), hl.dsp.exec_cmd("uwsm app -- kitty -- $HOME/.local/bin/voxtype configure"), { dont_inhibit = true })
 
 -- #######################
 -- KEY BINDINGS : LAUNCH

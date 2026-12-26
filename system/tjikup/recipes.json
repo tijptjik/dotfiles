@@ -239,8 +239,8 @@
             ]
           },
           {
-            "name": "system-run_54-install-hyprvoice.fish",
-            "source": "$DOTJIK_REPO/native/tasks/system/run_54-install-hyprvoice.fish.j2",
+            "name": "system-run_54-install-voxtype.fish",
+            "source": "$DOTJIK_REPO/native/tasks/system/run_54-install-voxtype.fish.j2",
             "syntax": [
               "fish",
               "--no-config",
@@ -1273,8 +1273,8 @@
       ]
     },
     {
-      "id": "system:hyprvoice",
-      "label": "Hyprvoice",
+      "id": "system:voxtype",
+      "label": "Voxtype",
       "needs": [
         "require:sudo",
         "system:render"
@@ -1287,7 +1287,7 @@
         "workflow",
         "package",
         "run",
-        "hyprvoice",
+        "voxtype",
         "--",
         "sudo",
         "-n",
@@ -1297,14 +1297,14 @@
         "TJIKUP_MANAGED_CONFIG=1",
         "TJIKUP_OPERATION=install",
         "FLEET_UPGRADE=0",
-        "TJIKUP_REPORT_FILE={run_dir}/system:hyprvoice.report",
+        "TJIKUP_REPORT_FILE={run_dir}/system:voxtype.report",
         "TJIKUP_STATUS_LINES=1",
         "TJIKUP_STATUS_SECTIONS=1",
         "TJIKUP_NO_SPIN=1",
         "TJIKUP_NO_SECTIONS=1",
         "fish",
         "--no-config",
-        "{run_dir}/system-run_54-install-hyprvoice.fish"
+        "{run_dir}/system-run_54-install-voxtype.fish"
       ],
       "env": {
         "TJIKUP_STATUS_LINES": "1",
@@ -1318,7 +1318,7 @@
       "display": {
         "section": "Install applications",
         "reports": true,
-        "icon": "Hyprvoice"
+        "icon": "Voxtype"
       },
       "optional": true,
       "roles": [
@@ -1327,7 +1327,7 @@
       ],
       "operation": "install",
       "scope": "system",
-      "application": "hyprvoice",
+      "application": "voxtype",
       "ecosystem": "custom",
       "after": [],
       "check": [
@@ -1335,7 +1335,7 @@
         "workflow",
         "package",
         "check",
-        "hyprvoice"
+        "voxtype"
       ]
     },
     {
@@ -1953,7 +1953,7 @@
         "system:wordcraft:update",
         "system:codex-desktop:update",
         "system:strata:update",
-        "system:hyprvoice:update",
+        "system:voxtype:update",
         "system:tippecanoe:update",
         "system:launcher:update",
         "system:terminal:update",
@@ -1965,7 +1965,7 @@
         "home:notjik:update:verify",
         "home:bartjik:update:verify",
         "home:runtjik:update:verify",
-        "system:hyprvoice:update:verify",
+        "system:voxtype:update:verify",
         "system:tinty:update",
         "home:reclaim-diskspace",
         "system:figcraft:update"
@@ -2336,8 +2336,8 @@
       "part_of": "system:strata"
     },
     {
-      "id": "system:hyprvoice:update",
-      "label": "Hyprvoice updates",
+      "id": "system:voxtype:update",
+      "label": "Voxtype updates",
       "needs": [
         "system:render"
       ],
@@ -2349,7 +2349,7 @@
         "workflow",
         "package",
         "run",
-        "hyprvoice",
+        "voxtype",
         "--",
         "sudo",
         "-n",
@@ -2359,14 +2359,14 @@
         "TJIKUP_MANAGED_CONFIG=1",
         "TJIKUP_OPERATION=update",
         "FLEET_UPGRADE=1",
-        "TJIKUP_REPORT_FILE={run_dir}/system:hyprvoice:update.report",
+        "TJIKUP_REPORT_FILE={run_dir}/system:voxtype:update.report",
         "TJIKUP_STATUS_LINES=1",
         "TJIKUP_STATUS_SECTIONS=1",
         "TJIKUP_NO_SPIN=1",
         "TJIKUP_NO_SECTIONS=1",
         "fish",
         "--no-config",
-        "{run_dir}/system-run_54-install-hyprvoice.fish"
+        "{run_dir}/system-run_54-install-voxtype.fish"
       ],
       "env": {
         "TJIKUP_STATUS_LINES": "1",
@@ -2380,7 +2380,7 @@
       "display": {
         "section": "Package updates",
         "reports": true,
-        "icon": "Hyprvoice"
+        "icon": "Voxtype"
       },
       "optional": false,
       "roles": [
@@ -2389,7 +2389,7 @@
       ],
       "operation": "update",
       "scope": "system",
-      "application": "hyprvoice",
+      "application": "voxtype",
       "ecosystem": "custom",
       "after": [],
       "check": [
@@ -2397,9 +2397,9 @@
         "workflow",
         "package",
         "skip-update",
-        "hyprvoice"
+        "voxtype"
       ],
-      "part_of": "system:hyprvoice"
+      "part_of": "system:voxtype"
     },
     {
       "id": "system:tippecanoe:update",

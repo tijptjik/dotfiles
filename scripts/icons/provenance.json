@@ -2557,10 +2557,10 @@
       }
     }
   },
-  "hyprvoice": {
+  "voxtype": {
     "source": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/audio-lines.svg",
     "license": "ISC",
-    "sha256": "880347c5ee963ad5cc919022822f28acb9569e0cd47fa60820256c6ab5858d0c",
+    "sha256": "8a744e1e3f5a7db948f9d6debd63b62325835cbaec7c990b542359f0acfc2eb4",
     "reference": "scripts/icons/references/lucide-audio-lines.svg",
     "reference_sha256": "3942b8a5d6bccc927a55f857f0d44b90e2663470cd2d569000c9b60c37578dfa",
     "material_revision": 1,

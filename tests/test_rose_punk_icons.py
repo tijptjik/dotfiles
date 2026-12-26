@@ -38,7 +38,7 @@ class RosePunkIconsTests(unittest.TestCase):
 
     def test_selected_outline_references_keep_geometry_and_effective_weight(self):
         folder = ROOT / 'native/home/files/.local/share/icons/rose-punk/scalable/apps'
-        for key, source in (('hyprvoice', 'references/lucide-audio-lines'),
+        for key, source in (('voxtype', 'references/lucide-audio-lines'),
                             ('oo7', 'references/tabler-fingerprint')):
             expected = ET.parse(ROOT / f'scripts/icons/{source}.svg').getroot()
             rendered = ET.parse(folder / f'{key}.svg').getroot()

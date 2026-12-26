@@ -262,10 +262,10 @@
       "laptop"
     ]
   },
-  "hyprvoice": {
+  "voxtype": {
     "checks": [
       {
-        "executable": "/usr/local/bin/hyprvoice"
+        "executable": "/usr/local/bin/voxtype"
       }
     ],
     "roles": [

@@ -1592,7 +1592,7 @@
         "home:config:notjik",
         "home:config:bartjik",
         "home:config:runtjik",
-        "home:config:hyprvoice",
+        "home:config:voxtype",
         "home:config:python-project",
         "home:configure:herdr",
         "home:configure:collie",
@@ -1941,13 +1941,13 @@
       "interactive": true
     },
     {
-      "id": "home:config:hyprvoice",
-      "label": "Hyprvoice",
+      "id": "home:config:voxtype",
+      "label": "Voxtype",
       "operation": "configure",
       "scope": "home",
-      "application": "hyprvoice",
+      "application": "voxtype",
       "ecosystem": "configuration",
-      "part_of": "system:hyprvoice",
+      "part_of": "system:voxtype",
       "roles": [
         "desktop",
         "laptop"
@@ -1955,7 +1955,7 @@
       "hosts": [],
       "needs": [
         "home:bitwarden",
-        "system:hyprvoice"
+        "system:voxtype"
       ],
       "apply": [
         "tjikup",
@@ -1964,14 +1964,14 @@
         "home-files",
         "apply",
         "--group",
-        "hyprvoice"
+        "voxtype"
       ],
       "resources": [
         "home-files"
       ],
       "display": {
         "section": "Configuration",
-        "icon": "Hyprvoice"
+        "icon": "Voxtype"
       },
       "after": [],
       "interactive": true
@@ -3078,26 +3078,26 @@
       }
     },
     {
-      "id": "system:hyprvoice:update:verify",
-      "label": "Hyprvoice",
+      "id": "system:voxtype:update:verify",
+      "label": "Voxtype",
       "operation": "update",
       "scope": "home",
-      "application": "hyprvoice",
+      "application": "voxtype",
       "ecosystem": "configuration",
-      "part_of": "system:hyprvoice",
+      "part_of": "system:voxtype",
       "roles": [
         "desktop",
         "laptop"
       ],
       "hosts": [],
       "needs": [
-        "system:hyprvoice:update"
+        "system:voxtype:update"
       ],
       "apply": [
         "tjikup",
         "workflow",
         "verify",
-        "hyprvoice"
+        "voxtype"
       ],
       "resources": [
         "home-files",
@@ -3105,7 +3105,7 @@
       ],
       "display": {
         "section": "Verification",
-        "icon": "Hyprvoice",
+        "icon": "Voxtype",
         "verb": "CHECK",
         "quiet": true,
         "reports": true
@@ -3116,7 +3116,7 @@
         "workflow",
         "package",
         "skip-update",
-        "hyprvoice"
+        "voxtype"
       ],
       "env": {
         "TJIKUP_MANAGED_CONFIG": "1"
@@ -3617,8 +3617,8 @@
         "system:apps",
         "system:codex-desktop:update",
         "system:flatpak:update",
-        "system:hyprvoice:update",
-        "system:hyprvoice:update:verify",
+        "system:voxtype:update",
+        "system:voxtype:update:verify",
         "system:launcher:update",
         "system:nginx:update",
         "system:pdfcraft:update",

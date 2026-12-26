@@ -21,7 +21,7 @@ class IconContrastTests(unittest.TestCase):
             'gallery light': (236, 234, 240), 'warm light': (240, 235, 229),
             'white': (255, 255, 255), 'plum': (38, 35, 58), 'dark': (25, 23, 36),
         }
-        for key in ('signal', 'nginx', 'hyprvoice'):
+        for key in ('signal', 'nginx', 'voxtype'):
             folder = 'native/home/files/.local/share/icons/rose-punk/scalable/apps'
             image = frameless.render((ROOT / folder / f'{key}.svg').read_text(), 128)
             # Evaluate rendered ramps as well as flat fills. Edge antialiasing

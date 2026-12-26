@@ -5,7 +5,7 @@
   "bartjik.service": ["~/.local/bin/bartjik", "~/.local/lib/bartjik", "~/.config/bartjik", "/usr/bin/fish"],
   "codex-lb.service": ["~/.codex-lb/runtime"],
   "collie.service": ["~/.config/herdr/plugins/github/herdr.collie-*/bridge", "/usr/local/bin/bun"],
-  "hyprvoice.service": ["~/.local/bin/hyprvoice", "~/.config/hyprvoice"],
+  "voxtype.service": ["~/.local/bin/voxtype", "~/.config/voxtype"],
   "hypridle.service": ["/usr/bin/hypridle", "~/.config/hypr/hypridle.conf", "~/.local/bin/idle-inhibit"],
   "hyprsunset.service": ["/usr/bin/hyprsunset", "~/.config/hypr/hyprsunset.conf", "~/.local/bin/nightlight"],
   "hyprpaper.service": ["/usr/bin/hyprpaper", "~/.config/hypr/hyprpaper.conf"],

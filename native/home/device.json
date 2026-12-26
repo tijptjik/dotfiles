@@ -23,15 +23,6 @@
     },
     {
       "kind": "file",
-      "path": "{{ user.home }}/.config/hyprvoice/config.toml",
-      "source": "templates/hyprvoice/config.toml.j2",
-      "template": true,
-      "mode": "0600",
-      "sensitive": true,
-      "when": "\"system:hyprvoice\" in subscriptions"
-    },
-    {
-      "kind": "file",
       "path": "{{ user.home }}/.cargo/credentials.toml",
       "source": "templates/cargo/credentials.toml.j2",
       "template": true,

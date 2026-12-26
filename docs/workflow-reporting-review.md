@@ -53,7 +53,7 @@ that is an idempotent request for the same unit, not a second bar process.
 
 The Hyprland startup callback currently:
 
-- imports display/input environment into D-Bus/systemd and starts Hyprvoice;
+- imports display/input environment into D-Bus/systemd and starts Voxtype;
 - starts Bartjik and Hyprsunset via systemd;
 - launches Fcitx, two clipboard watchers and user applications via `uwsm app`;
 - applies dconf interface settings and requests Mullvad connection;

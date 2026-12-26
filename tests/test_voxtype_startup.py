@@ -8,10 +8,10 @@ import unittest
 REPO=Path(__file__).resolve().parents[1]
 
 
-class HyprvoiceStartupTests(unittest.TestCase):
+class VoxtypeStartupTests(unittest.TestCase):
     def test_missing_binary_headless_session_and_real_start_failure(self):
         hook=(REPO/'native/tasks/home/run_after_99-systemd-reload.fish.j2').read_text()
-        function=hook[hook.index('function configure_hyprvoice_unit'):hook.index('configure_hyprvoice_unit; or exit')]
+        function=hook[hook.index('function configure_voxtype_unit'):hook.index('configure_voxtype_unit; or exit')]
         harness='''
 function systemctl
     if contains -- show-environment $argv
@@ -30,10 +30,10 @@ function stage_note; $argv[5..]; end
 '''
         for mode in ('missing','headless','ready'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as tmp:
-                binary=Path(tmp)/'.local/bin/hyprvoice'
+                binary=Path(tmp)/'.local/bin/voxtype'
                 if mode!='missing':
                     binary.parent.mkdir(parents=True);binary.write_text('#!/bin/sh\n');binary.chmod(0o755)
-                result=subprocess.run(['fish','--no-config','-c',harness+function+'\nconfigure_hyprvoice_unit'],env={**os.environ,'HOME':tmp,'MODE':mode},capture_output=True,text=True,timeout=5)
+                result=subprocess.run(['fish','--no-config','-c',harness+function+'\nconfigure_voxtype_unit'],env={**os.environ,'HOME':tmp,'MODE':mode},capture_output=True,text=True,timeout=5)
                 if mode=='ready':
                     self.assertEqual(result.returncode,7,result.stderr)
                     self.assertIn('START_ATTEMPT',result.stdout)
@@ -43,11 +43,11 @@ function stage_note; $argv[5..]; end
                     self.assertIn('not installed' if mode=='missing' else 'waiting for Wayland',result.stdout)
 
     def test_service_uses_session_conditions_without_polling(self):
-        unit=(REPO/'native/home/files/.config/systemd/user/hyprvoice.service').read_text()
+        unit=(REPO/'native/home/files/.config/systemd/user/voxtype.service').read_text()
         self.assertIn('WantedBy=graphical-session.target',unit)
         self.assertIn('PartOf=graphical-session.target',unit)
         self.assertIn('ConditionEnvironment=WAYLAND_DISPLAY',unit)
-        self.assertIn('ConditionFileIsExecutable=%h/.local/bin/hyprvoice',unit)
+        self.assertIn('ConditionFileIsExecutable=%h/.local/bin/voxtype',unit)
         self.assertNotIn('ExecStartPre=',unit)
         startup=(REPO/'native/home/files/.config/hypr/execs.lua.j2').read_text()
-        self.assertIn('SDL_IM_MODULE && systemctl --user start hyprvoice.service',startup)
+        self.assertIn('SDL_IM_MODULE && systemctl --user start voxtype.service',startup)

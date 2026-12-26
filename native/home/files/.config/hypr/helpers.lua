@@ -4,7 +4,7 @@ local zen_extension_title_subscription
 local staged_zen_windows = {}
 local zen_workspace_snapshot_timer
 local zen_workspace_restore_pending = false
-local hyprvoice_media_timer
+local voxtype_media_timer
 
 local function command_output(command)
     local process = io.popen(command .. " 2>/dev/null")
@@ -28,8 +28,8 @@ function helpers.telegram_clipboard_shortcut()
     return hl.dispatch(hl.dsp.exec_cmd("$HOME/.local/bin/notjikctl telegram save-clipboard"))
 end
 
-local function is_idle(hyprvoice_status)
-    return hyprvoice_status:find("status=idle", 1, true) ~= nil
+local function is_idle(voxtype_status)
+    return voxtype_status:match("^idle%s*$") ~= nil
 end
 
 local function file_exists(path)
@@ -130,18 +130,19 @@ function helpers.layout_zen_hypehk_mobile()
     end
 end
 
--- Pause media while Hyprvoice records, then resume it when recording completes.
-function helpers.toggle_hyprvoice()
-    local hyprvoice = os.getenv("HOME") .. "/.local/bin/hyprvoice"
-    local pause_flag = "/tmp/hyprvoice_music_paused"
+-- Pause media while Voxtype records, then resume it when recording completes.
+function helpers.toggle_voxtype()
+    local voxtype = os.getenv("HOME") .. "/.local/bin/voxtype"
+    local toggle = voxtype .. " record toggle"
+    local pause_flag = "/tmp/voxtype_music_paused"
     local function player_command(player, action)
         local quoted = "'" .. player:gsub("'", "'\\''") .. "'"
         return "playerctl --player=" .. quoted .. " " .. action
     end
     local function resume_media()
-        if hyprvoice_media_timer ~= nil then
-            hyprvoice_media_timer:set_enabled(false)
-            hyprvoice_media_timer = nil
+        if voxtype_media_timer ~= nil then
+            voxtype_media_timer:set_enabled(false)
+            voxtype_media_timer = nil
         end
         local flag = io.open(pause_flag, "r")
         if flag ~= nil then
@@ -154,15 +155,15 @@ function helpers.toggle_hyprvoice()
             os.remove(pause_flag)
         end
     end
-    local status = command_output(hyprvoice .. " status")
+    local status = command_output(voxtype .. " status")
 
     if status == "" then
-        os.execute(hyprvoice .. " toggle")
+        os.execute(toggle)
         return
     end
 
     if not is_idle(status) then
-        os.execute(hyprvoice .. " toggle")
+        os.execute(toggle)
         resume_media()
         return
     end
@@ -185,7 +186,7 @@ function helpers.toggle_hyprvoice()
         end
     end
 
-    os.execute(hyprvoice .. " toggle")
+    os.execute(toggle)
 
     if not file_exists(pause_flag) then
         return
@@ -195,7 +196,7 @@ function helpers.toggle_hyprvoice()
     local recording_started = false
     local timer
     timer = hl.timer(function()
-        local timer_status = command_output(hyprvoice .. " status")
+        local timer_status = command_output(voxtype .. " status")
 
         if not recording_started then
             polls = polls + 1
@@ -210,7 +211,7 @@ function helpers.toggle_hyprvoice()
             resume_media()
         end
     end, { timeout = 100, type = "repeat" })
-    hyprvoice_media_timer = timer
+    voxtype_media_timer = timer
 end
 
 -- Only float Zen's known extension popups. Regular browser windows must stay in

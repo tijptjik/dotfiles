@@ -38,7 +38,7 @@ class ReviewedSelectionTests(unittest.TestCase):
         byid = {i['id']: i for i in selection['icons']}
         protected = {
             'profilarr', 'audiobookshelf', 'grimmory', 'system-monitor',
-            'problem-reporting', 'hyprvoice', 'gum', 'gpu-screen-recorder',
+            'problem-reporting', 'voxtype', 'gum', 'gpu-screen-recorder',
             'unpackerr', 'simplescreenrecorder', 'bookmarks', 'scrutiny',
             'obsidian', 'chrome', 'signal', 'tinty',
             'camera', 'bartjik', 'codex', 'codex-lb', 'kitty', 'zed', 'zed-preview',

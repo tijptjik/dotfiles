@@ -12,7 +12,7 @@ SERVICE_ICONS = {
     "Fedora": "\uf30a", "Flatpak": "\uf49c", "Google Chrome stable": "\uf268",
     "GDM": "\uf361",
     "Gitfetch": "\ue702", "Greetjik": "\uf075", "Herdr": "\uf12e",
-    "Hyprvoice": "\uf130", "Launcher": "\uf135", "Media": "\uf008",
+    "Voxtype": "\uf130", "Launcher": "\uf135", "Media": "\uf008",
     "Mullvad": "\uf132", "Nginx": "\ue776", "Notjik": "\uf0f3",
     "Notifications": "\uf0f3", "NSS": "\uf023", "Obsidian": "\ue275", "oo7": "\uf084",
     "Power": "\uf011", "Prowlarr": "\uf002",

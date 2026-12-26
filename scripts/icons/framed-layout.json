@@ -488,13 +488,13 @@
       "source_sha256": "be52cbb9bf2ccca8069057d9b04cf7abda0297692378536c707746bda8e60c67",
       "note": "Retain current optical size."
     },
-    "hyprvoice": {
+    "voxtype": {
       "scale": 0.8571428571428571,
       "offset": [
         0,
         0
       ],
-      "source_sha256": "9fa5e54c6bc4faddf66c2344747dc0017abdd422e6abe9ef9cbd17c9e97e07b1",
+      "source_sha256": "1208e0a087e7a344b1644e17ea309fc2626c35772659b882cb2af7633fa3cc07",
       "note": "Retain current optical size."
     },
     "image-viewer": {

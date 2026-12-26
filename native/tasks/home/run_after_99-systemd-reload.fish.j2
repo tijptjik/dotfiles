@@ -116,28 +116,28 @@ else
 end
 
 # Voice capture belongs to the graphical session, not the lingering user manager.
-function configure_hyprvoice_unit
-    if test -L "$HOME/.config/systemd/user/default.target.wants/hyprvoice.service"
-        systemctl --user reenable hyprvoice.service; or return $status
-    else if not systemctl --user --quiet is-enabled hyprvoice.service
-        systemctl --user enable hyprvoice.service; or return $status
-    end
-    if not test -x "$HOME/.local/bin/hyprvoice"
-        status_msg SKIP "-" "Hyprvoice" "not installed"
+function configure_voxtype_unit
+    if not test -x "$HOME/.local/bin/voxtype"
+        status_msg SKIP "-" "Voxtype" "not installed"
         return 0
+    end
+    if test -L "$HOME/.config/systemd/user/default.target.wants/voxtype.service"
+        systemctl --user reenable voxtype.service; or return $status
+    else if not systemctl --user --quiet is-enabled voxtype.service
+        systemctl --user enable voxtype.service; or return $status
     end
     if not systemctl --user show-environment | string match -qr '^WAYLAND_DISPLAY=.'
-        status_msg SKIP "-" "Hyprvoice" "waiting for Wayland"
+        status_msg SKIP "-" "Voxtype" "waiting for Wayland"
         return 0
     end
-    if systemctl --user --quiet is-active hyprvoice.service
-        status_msg SKIP "✓" "Hyprvoice" "running"
+    if systemctl --user --quiet is-active voxtype.service
+        status_msg SKIP "✓" "Voxtype" "running"
         return 0
     end
-    stage_note "Hyprvoice" CONFIG "Hyprvoice" started systemctl --user start hyprvoice.service
+    stage_note "Voxtype" CONFIG "Voxtype" started systemctl --user start voxtype.service
 end
 
-configure_hyprvoice_unit; or exit $status
+configure_voxtype_unit; or exit $status
 
 # This unit is deliberately enabled without --now: starting it during a
 # tjikup --apply-dotfiles would lock the currently active graphical session.  systemd

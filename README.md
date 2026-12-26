@@ -49,7 +49,7 @@ Readmes are available in `/docs/{topic}.md`
   - [`hyprpaper`](https://github.com/hyprwm/hyprpaper)
   - [`hyprpicker`](https://github.com/hyprwm/hyprpicker)
   - [`hyprsunset`](https://github.com/hyprwm/hyprsunset)
-  - [`hyprvoice`](https://github.com/leonardotrapani/hyprvoice)
+  - [`voxtype`](https://github.com/peteonrails/voxtype)
 - [`kitty`](https://sw.kovidgoyal.net/kitty/)
 - [`lazygit`](https://github.com/jesseduffield/lazygit)
 - [`llmtrim`](https://github.com/fkiene/llmtrim)

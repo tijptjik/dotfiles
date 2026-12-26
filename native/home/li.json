@@ -29,14 +29,6 @@
     },
     {
       "kind": "file",
-      "path": "{{ user.home }}/.config/hyprvoice/config.toml",
-      "source": "templates/hyprvoice/config.toml.j2",
-      "template": true,
-      "mode": "0600",
-      "sensitive": true
-    },
-    {
-      "kind": "file",
       "path": "{{ user.home }}/.config/rclone/rclone.conf",
       "source": "templates/rclone/rclone.conf.j2",
       "template": true,

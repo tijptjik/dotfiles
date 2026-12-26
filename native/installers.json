@@ -10,20 +10,21 @@
       "{home}/.local/bin/obsidian-appimage": "{prefix}/Obsidian-{version}{arm_suffix}.AppImage"
     }
   },
-  "hyprvoice": {
-    "repository": "LeonardoTrapani/hyprvoice",
-    "asset": "hyprvoice-linux-x86_64",
+  "voxtype": {
+    "repository": "peteonrails/voxtype",
+    "asset": "voxtype-{version}-linux-x86_64-vulkan",
+    "latest": true,
     "kind": "raw",
-    "binary": "hyprvoice",
-    "prefix": "/opt/hyprvoice/{version}",
+    "binary": "voxtype",
+    "prefix": "/opt/voxtype/{version}",
     "links": {
-      "/usr/local/bin/hyprvoice": "{prefix}/hyprvoice"
+      "/usr/local/bin/voxtype": "{prefix}/voxtype"
     },
     "check": [
       "--help"
     ],
     "privileged": true,
-    "user_alias": "hyprvoice"
+    "user_alias": "voxtype"
   },
   "strata": {
     "repository": "lgse/strata",

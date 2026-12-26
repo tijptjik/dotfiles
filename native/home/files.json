@@ -986,11 +986,11 @@
     "group": "base"
   },
   {
-    "path": "{{ user.home }}/.config/hyprvoice",
-    "when": "hostname in [\"fi\", \"li\"]",
+    "path": "{{ user.home }}/.config/voxtype",
+    "when": "is_client",
     "kind": "directory",
     "mode": "0755",
-    "group": "hyprvoice"
+    "group": "voxtype"
   },
   {
     "path": "{{ user.home }}/.config/kitty",
@@ -1420,12 +1420,37 @@
     "group": "base"
   },
   {
-    "path": "{{ user.home }}/.config/systemd/user/hyprvoice.service",
-    "when": "hostname in [\"fi\", \"li\"]",
+    "path": "{{ user.home }}/.config/systemd/user/voxtype.service",
+    "when": "is_client",
     "kind": "file",
-    "source": "files/.config/systemd/user/hyprvoice.service",
+    "source": "files/.config/systemd/user/voxtype.service",
     "mode": "0644",
-    "group": "hyprvoice"
+    "group": "voxtype"
+  },
+  {
+    "path": "{{ user.home }}/.config/systemd/user/voxtype.service.d/fi.conf",
+    "when": "hostname == \"fi\"",
+    "kind": "file",
+    "source": "files/.config/systemd/user/voxtype.service.d/fi.conf",
+    "mode": "0644",
+    "group": "voxtype"
+  },
+  {
+    "path": "{{ user.home }}/.config/voxtype/config.toml",
+    "when": "is_client",
+    "kind": "file",
+    "source": "files/.config/voxtype/config.toml.j2",
+    "mode": "0600",
+    "group": "voxtype",
+    "template": true
+  },
+  {
+    "path": "{{ user.home }}/.local/lib/voxtype/history.py",
+    "when": "is_client",
+    "kind": "file",
+    "source": "files/.local/lib/voxtype/history.py",
+    "mode": "0755",
+    "group": "voxtype"
   },
   {
     "path": "{{ user.home }}/.config/systemd/user/notjik.service.d",
@@ -3171,10 +3196,10 @@
     "mode": "0644"
   },
   {
-    "path": "{{ user.home }}/.local/share/icons/rose-punk/scalable/apps/hyprvoice.svg",
+    "path": "{{ user.home }}/.local/share/icons/rose-punk/scalable/apps/voxtype.svg",
     "group": "base",
     "kind": "file",
-    "source": "files/.local/share/icons/rose-punk/scalable/apps/hyprvoice.svg",
+    "source": "files/.local/share/icons/rose-punk/scalable/apps/voxtype.svg",
     "mode": "0644"
   },
   {
@@ -4007,10 +4032,10 @@
     "target": "htop.svg"
   },
   {
-    "path": "{{ user.home }}/.local/share/icons/rose-punk/scalable/apps/rose-punk-hyprvoice.svg",
+    "path": "{{ user.home }}/.local/share/icons/rose-punk/scalable/apps/rose-punk-voxtype.svg",
     "group": "base",
     "kind": "symlink",
-    "target": "hyprvoice.svg"
+    "target": "voxtype.svg"
   },
   {
     "path": "{{ user.home }}/.local/share/icons/rose-punk/scalable/apps/rose-punk-image-viewer.svg",

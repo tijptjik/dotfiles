@@ -34,7 +34,7 @@ SOURCES = {
     'Assets (icon cache)': 'runtjik-grid', 'Assets (Rose Punk icons)': 'runtjik-grid',
     'Assets (symbolic link icon)': 'runtjik-grid',
     'Systjik': 'chezetc', 'Dotjik': 'chezmoi', 'Codex Desktop': 'codex',
-    'Codex LB': 'codex-lb', 'Fedora': 'fedora-media-writer', 'Hyprvoice': 'hyprvoice',
+    'Codex LB': 'codex-lb', 'Fedora': 'fedora-media-writer', 'Voxtype': 'voxtype',
     'Launcher': 'software', 'Media': 'video-player', 'Mullvad': 'mullvad',
     'NSS': 'passwords-and-keys', 'oo7': 'oo7', 'Storage': 'disks',
     'SnapRAID': 'snapraid', 'Strata': 'strata', 'Systemd': 'system-monitor',

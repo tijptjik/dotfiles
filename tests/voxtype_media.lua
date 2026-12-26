@@ -4,7 +4,7 @@ local function scenario(players, failed, stop_with_shortcut)
     local state, flag, commands, timers = 'idle', nil, {}, {}
     io.popen = function(command)
         local result
-        if command:find('hyprvoice status', 1, true) then result = 'STATUS status=' .. state
+        if command:find('voxtype status', 1, true) then result = state .. '\n'
         elseif command:find('--list-all', 1, true) then
             local names = {}
             for _, player in ipairs(players) do table.insert(names, player[1]) end
@@ -18,14 +18,14 @@ local function scenario(players, failed, stop_with_shortcut)
     end
     os.execute = function(command)
         table.insert(commands, command)
-        if command:find('hyprvoice toggle', 1, true) then
+        if command:find('voxtype record toggle', 1, true) then
             state = state == 'idle' and 'recording' or 'idle'
         end
         if failed and command:find("--player='" .. failed .. "' pause", 1, true) then return nil end
         return true
     end
     io.open = function(path, mode)
-        assert(path == '/tmp/hyprvoice_music_paused')
+        assert(path == '/tmp/voxtype_music_paused')
         if mode == 'r' and flag == nil then return nil end
         return {close=function() end, write=function(_, text) flag=text end,
             lines=function() return flag:gmatch('[^\n]+') end}
@@ -38,7 +38,7 @@ local function scenario(players, failed, stop_with_shortcut)
         return t
     end}
     local helpers = dofile(source)
-    helpers.toggle_hyprvoice()
+    helpers.toggle_voxtype()
     for _, player in ipairs(players) do
         local found = false
         for _, command in ipairs(commands) do
@@ -48,7 +48,7 @@ local function scenario(players, failed, stop_with_shortcut)
     end
     if timers[1] then
         timers[1].callback()
-        if stop_with_shortcut then helpers.toggle_hyprvoice()
+        if stop_with_shortcut then helpers.toggle_voxtype()
         else state='idle'; timers[1].callback() end
         assert(not timers[1].enabled, 'completion must disable timer')
     end

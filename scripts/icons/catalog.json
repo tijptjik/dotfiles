@@ -1177,15 +1177,15 @@
     "reviewed": true,
     "review_batch": 3
   },
-  "hyprvoice": {
-    "name": "Hyprvoice",
+  "voxtype": {
+    "name": "Voxtype",
     "installed": true,
     "desktop_ids": [],
     "icon_names": [
-      "hyprvoice"
+      "voxtype"
     ],
     "mode": "illustrated-local",
-    "geometry": "local/hyprvoice.svg",
+    "geometry": "local/voxtype.svg",
     "reviewed": true,
     "review_batch": 3
   },

@@ -1,0 +1,49 @@
+engine = "parakeet"
+
+[dictation]
+source = "local"
+local_engine = "parakeet"
+
+[parakeet]
+model = "parakeet-ultra-Q8_0.gguf"
+gguf_backend = "{{ 'vulkan' if hostname == 'fi' else 'auto' }}"
+on_demand_loading = false
+
+[hotkey]
+enabled = false
+
+[audio]
+max_duration_secs = 300
+
+[text]
+language = "en"
+lard_disfluency = false
+filter_filler_words = true
+collapse_restarts = false
+repair_sentence_breaks = true
+
+[output]
+mode = "paste"
+paste_keys = "auto"
+restore_clipboard = true
+restore_clipboard_delay_ms = 300
+pre_type_delay_ms = 20
+
+[output.notification]
+on_transcription = false
+on_recording_start = false
+on_recording_stop = false
+
+[osd]
+enabled = false
+
+[history]
+enabled = false
+
+[api]
+enabled = false
+
+[output.post_process]
+backend = "command"
+command = "{{ user.home }}/.local/lib/voxtype/history.py"
+timeout_ms = 500

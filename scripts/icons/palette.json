@@ -97,7 +97,7 @@
     ],
     "cyan": [
       "notjik",
-      "hyprvoice",
+      "voxtype",
       "chezmoi",
       "transmission",
       "tailscale",
@@ -250,7 +250,7 @@
       ]
     },
     {
-      "name": "Hyprvoice",
+      "name": "Voxtype",
       "family": "cyan",
       "note": "Microphone versus waveform: speech input or audio activity.",
       "refs": [

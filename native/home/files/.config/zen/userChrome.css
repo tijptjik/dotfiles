@@ -122,3 +122,8 @@
 :root[zen-has-empty-tab="true"]:not([popup-window]) #tabbrowser-tabpanels .browserStack > browser {
     background-color: transparent !important;
 }
+
+/* Hide Zen's dashed Developer Mode tab outline on local sites. */
+.tabbrowser-tab[zen-developer-mode][visuallyselected]:not([split-view]) .tab-background {
+    outline: none !important;
+}

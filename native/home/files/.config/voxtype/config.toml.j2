@@ -7,7 +7,8 @@ local_engine = "parakeet"
 [parakeet]
 model = "parakeet-ultra-Q8_0.gguf"
 gguf_backend = "{{ 'vulkan' if hostname == 'fi' else 'auto' }}"
-on_demand_loading = false
+# Li shares GPU memory with system RAM. Load during capture and release after use.
+on_demand_loading = {{ "true" if hostname == "li" else "false" }}
 
 [hotkey]
 enabled = false

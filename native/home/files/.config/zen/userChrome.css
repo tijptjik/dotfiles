@@ -112,3 +112,13 @@
 :root:not([popup-window]) #zen-toolbar-background .zen-browser-grain {
     display: none !important;
 }
+
+/* Zen paints the workspace gradient and grain behind the empty viewport.
+ * Keep the separate toolbar background and normal page tint intact. */
+:root[zen-has-empty-tab="true"]:not([popup-window]) #zen-browser-background {
+    opacity: 0 !important;
+}
+
+:root[zen-has-empty-tab="true"]:not([popup-window]) #tabbrowser-tabpanels .browserStack > browser {
+    background-color: transparent !important;
+}

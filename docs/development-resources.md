@@ -78,8 +78,12 @@ dev-remote cancel job-EXAMPLE
 Defaults are `bun run lint`, `bun run test:run`, and a desktop/mobile Chrome smoke
 check. Supply the complete command after the job kind to override it. Li has two validation slots.
 All remote jobs and Li-local dev-check can use the primary slot. When it is
-occupied, remote lint and test jobs can use the second slot. Chrome and full
-typechecks always wait for the primary slot. Admission order is not FIFO. Waiting jobs consume
+occupied, remote lint and test jobs can use the second slot. Chrome can also
+use that slot on Li when MemAvailable is at least 6 GiB (the 5 GiB job limit
+plus 1 GiB of headroom). The worker rechecks memory while queued. A missing
+reading leaves Chrome eligible for the primary slot only. Two Chrome jobs
+share the same two-slot limit with all other checks. Full typechecks always
+wait for the primary slot. Admission order is not FIFO. Waiting jobs consume
 only a small service process; they do not install dependencies or launch Chrome.
 Waiting is limited to 30 minutes, install to 10 minutes, command to 20 minutes,
 and total service lifetime (including queueing) to 65 minutes. Job cancellation

@@ -26,6 +26,7 @@ class RemoteRunnerTests(unittest.TestCase):
                     'PATH': str(self.bin) + ':' + os.environ['PATH']}
         self.env.pop('DOTJIK_DEV_CHECK', None)
         self.script('systemctl', 'exit 3')
+        self.script('hostname', 'echo li')
         self.script('journalctl', 'exit 0')
 
     def script(self, name, body):
@@ -150,6 +151,31 @@ exit 0""")
         self.assertTrue(marker.exists())
         self.job('job-nested', ('dev-check', 'true'))
         self.assertEqual(self.worker('execute', 'job-nested', 'test', '0').returncode, 0)
+
+    def test_chrome_extra_slot_checks_memory_and_retries(self):
+        import fcntl
+        self.env.update(DISPLAY=':1', HYPRLAND_INSTANCE_SIGNATURE='synthetic')
+        self.script('hyprctl', 'echo ok')
+        worker = self.bin / 'dev-runner-worker'
+        worker.write_text(worker.read_text().replace('/proc/meminfo', '"$HOME/meminfo"'))
+        meminfo = self.home / 'meminfo'
+        with (self.home / 'dotjik-dev-check.lock').open('w') as primary:
+            fcntl.flock(primary, fcntl.LOCK_EX)
+            meminfo.write_text('MemAvailable: 6291455 kB\n')
+            job = self.job('job-chrome', ('touch', 'ready'))
+            proc = subprocess.Popen([str(worker), 'execute', job.name, 'chrome', '4173'],
+                                    env=self.env)
+            self.addCleanup(lambda: proc.poll() is None and proc.kill())
+            deadline = time.monotonic() + 5
+            while not (job / 'state').exists() and time.monotonic() < deadline:
+                time.sleep(.02)
+            time.sleep(.15)
+            self.assertEqual((job / 'state').read_text().split()[0], 'queued')
+            self.assertFalse((job / 'source/ready').exists())
+            meminfo.write_text('MemAvailable: 6291456 kB\n')
+            self.assertEqual(proc.wait(timeout=5), 0)
+            self.assertIn('admitted extra', (job / 'artifacts/phases.txt').read_text())
+            self.assertTrue((job / 'source/ready').exists())
 
     def test_two_slots_and_heavy_job_exclusion(self):
         workers = []

@@ -138,7 +138,9 @@ phase queued
 exec 9>"$XDG_RUNTIME_DIR/dotjik-dev-check.lock"
 slot=primary
 poll_seconds=15
-if [[ $kind == lint || $kind == test ]]; then
+extra=false
+if [[ $kind == lint || $kind == test || $kind == chrome && $(hostname -s) == li ]]; then
+    extra=true
     exec 8>"$XDG_RUNTIME_DIR/dotjik-dev-check-extra.lock"
     poll_seconds=2
 fi
@@ -155,9 +157,19 @@ lock_slot() {
         *) exit "$rc" ;;
     esac
 }
+# An extra Chrome job can use 5 GiB. Leave at least 1 GiB available
+# beyond that at admission. Missing or malformed readings fail closed.
+extra_ready() {
+    [[ $kind != chrome ]] || awk '
+        $1 == "MemAvailable:" && $2 ~ /^[0-9]+$/ && $3 == "kB" {
+            ready = ($2 >= 6 * 1024 * 1024)
+        }
+        END { exit !ready }
+    ' /proc/meminfo
+}
 next_report=15
 while ! lock_slot -n 9; do
-    if [[ $kind == lint || $kind == test ]] && lock_slot -n 8; then
+    if $extra && extra_ready && lock_slot -n 8; then
         slot=extra
         break
     fi

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
+action=${1:-}; id=${2:-}
+base=$HOME/.cache/dotjik-runner/jobs
+# Never infer inactivity from a failed user bus query.
+inactive() {
+    local state
+    state=$(systemctl --user show -P ActiveState "dev-runner-$1.service") || return 1
+    [[ $state == inactive || $state == failed ]]
+}
+if [[ $action == prune ]]; then
+    cutoff=$(( $(date +%s) - 7*86400 ))
+    for directory in "$base"/job-*; do
+        name=${directory##*/}
+        [[ $name =~ ^job-[a-zA-Z0-9]+$ && ! -L $directory &&
+            -d $directory/source && ! -L $directory/source ]] || continue
+        # The state file is rewritten in place, so directory age alone is
+        # insufficient. Never age a job by the uploaded source timestamps.
+        latest=$(stat -c %Y "$directory") || continue
+        for file in state command artifacts; do
+            [[ -e $directory/$file ]] || continue
+            stamp=$(stat -c %Y "$directory/$file") || { latest=$cutoff; break; }
+            if (( stamp > latest )); then latest=$stamp; fi
+        done
+        (( latest < cutoff )) || continue
+        inactive "$name" || continue
+        # Keep all artifacts and metadata even when the client never returned.
+        rm -rf --one-file-system -- "$directory/source"
+        echo "Pruned $name source"
+    done
+    exit 0
+fi
+if [[ $action == status ]]; then
+    [[ -z $id || $id == --all ]] || exit 64
+    units=$(systemctl --user list-units 'dev-runner-job-*.service' \
+        --state=active,activating,deactivating,reloading --plain --no-legend --no-pager)
+    printf '%-24s %-22s %-10s %s\n' JOB STATE KIND AGE_SECONDS
+    found=0
+    now=$(date +%s)
+    for directory in "$base"/job-*; do
+        [[ -f $directory/state && ! -L $directory ]] || continue
+        name=${directory##*/}
+        prefix=
+        if [[ $'\n'$units$'\n' != *"dev-runner-$name.service "* ]]; then
+            [[ $id == --all ]] || continue
+            prefix=inactive/
+        fi
+        read -r state kind since < "$directory/state" || continue
+        age=-
+        if [[ $since =~ ^[1-9][0-9]{0,10}$ ]]; then age=$(( now - since )); fi
+        printf '%-24s %-22s %-10s %s\n' "$name" "$prefix$state" "$kind" "$age"
+        found=1
+    done
+    (( found )) || echo 'No matching jobs. A local dev-check may still own the shared lock.'
+    exit
+fi
+exit 64

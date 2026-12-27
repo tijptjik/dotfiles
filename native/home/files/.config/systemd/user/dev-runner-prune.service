@@ -1,0 +1,8 @@
+[Unit]
+Description=Remove inactive development snapshots older than seven days
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dev-runner-maintenance prune
+Nice=15
+IOSchedulingClass=idle

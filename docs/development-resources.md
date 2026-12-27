@@ -47,7 +47,7 @@ No running editor, browser, agent or archive worker is terminated during policy
 installation. Configuration applies to subsequent launches; user daemon-reload
 loads the slice definition without restarting the desktop.
 
-## Li runner
+## Li runner and Fi overflow
 
 Codex configuration is managed by `.codex/config.toml.j2`; whole-file live
 capture is disabled so an older machine cannot remove shared policy such as the
@@ -72,6 +72,7 @@ dev-remote --port 4173 chrome
 dev-remote --port 4173 chrome bun x playwright test --config .dotjik-runner/playwright.config.mjs
 dev-remote --port 4173 chrome env DEV_RUNNER_TEST_DIR=e2e bun x playwright test --config .dotjik-runner/playwright.config.mjs
 dev-remote status
+dev-remote status --all
 dev-remote cancel job-EXAMPLE
 ```
 
@@ -88,16 +89,25 @@ only a small service process; they do not install dependencies or launch Chrome.
 Waiting is limited to 30 minutes, install to 10 minutes, command to 20 minutes,
 and total service lifetime (including queueing) to 65 minutes. Job cancellation
 stops the whole service cgroup and reports exit 130; abnormal disconnects remain bounded by the service
-timeout. There is no automatic local fallback.
+timeout. Connection failures never trigger local execution.
+
+For submissions from Fi without port forwarding, dev-remote probes Li's eligible
+locks before snapshot transfer. When the primary is busy for typechecks, or both
+locks are busy for lint/tests, Fi can take one job if its local dev-check lock
+is free and MemAvailable is at least 12 GiB. Fi uses the primary lock only,
+four CPUs and the same per-kind memory limits. A separate reservation serializes
+overflow submissions. Chrome and forwarded jobs stay on Li. Running and queued
+jobs stay on their original host. Status shows both hosts on Fi. The result
+directory records the host for cancellation.
 
 Lint/tests have MemoryHigh=3G and MemoryMax=4G; Chrome has 4G/5G. Each complete job
-tree, including dependency installation and child processes, has two CPUs and
+tree, including dependency installation and child processes, on Li has two CPUs and
 256 MiB swap maximum. The separate app-devrunner.slice has 9G/10G thresholds, four CPUs and
 512 MiB swap maximum. It leaves room on Li's 15 GiB system for the desktop and
 other services. A limit is a kill boundary, not a guarantee that a suite fits.
 
 Every job snapshots tracked edits and nonignored new files into a unique private
-directory on Li. Deleted tracked files are omitted. Source edits made after upload
+directory on the selected host. Deleted tracked files are omitted. Source edits made after upload
 do not affect that job; avoid editing during the snapshot transfer if an exact
 revision is required. Git internals, node_modules, .env files, .dev.vars, Wrangler
 state, generated Svelte output, and prior test reports are excluded. Ignored
@@ -137,8 +147,7 @@ in an explicit command, e.g. `env DEV_RUNNER_READY_SELECTOR=main node
 
 Results go to ~/.local/state/dev-runner/results/JOB_ID, including exit status and
 logs. Custom scripts should write to DEV_RUNNER_ARTIFACTS; test-results,
-playwright-report and output/playwright are also collected. Remote snapshots are
-removed only after results are retrieved. Failed uploads, interrupted jobs and
+playwright-report and output/playwright are also collected. The client removes snapshots immediately after successful retrieval. Failed uploads, interrupted jobs and
 failed retrievals can leave ~/.cache/dotjik-runner/jobs/JOB_ID on Li. After stopping
 and retrieving an owned job, `tjikup ssh --transport lan li
 '.local/bin/dev-runner-worker remove JOB_ID'` removes it. Local results are retained
@@ -148,11 +157,16 @@ Zed's global tasks include Li lint, tests, Chrome smoke on port 4173 and status.
 The managed Codex AGENTS.md directs new sessions to the same wrapper. Restart or
 refresh existing agent sessions to load it; running sessions and previously
 started browsers are not changed. The Zed Biome formatter/language server remains
-local; only submitted checks move to Li. Other tools that ignore the wrapper
+local; submitted checks can move to Li. Other tools that ignore the wrapper
 are not automatically intercepted.
 
-Queue status distinguishes queued, running, finished and inactive jobs, with seconds
-in the reported state. Waiting submissions emit progress every 15 seconds and must
+Status lists live services by default. Use `dev-remote status --all` to include
+retained state files. The inactive prefix identifies the last recorded phase
+of a stopped job. These entries consume no validation slots. On Fi and Li,
+`dev-runner-prune.timer` runs daily and removes only the source directory
+(including installed dependencies) of inactive jobs older than seven days.
+Artifacts, command and state files remain available for recovery. A failed
+service query prevents deletion. Waiting submissions emit progress every 15 seconds and must
 not be abandoned merely because another job owns the lock. Queue order is not FIFO.
 Visible Chrome requires Li's graphical environment in the systemd user manager.
 A narrow Hyprland rule places only runner Chrome windows on workspace 1 silently.

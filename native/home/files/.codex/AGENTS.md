@@ -1,9 +1,12 @@
 # Managed development checks
 
-For Bun/Svelte repositories on the managed desktops, run heavy checks on Li via
+For Bun/Svelte repositories on the managed desktops, run heavy checks via
 `dev-remote` from the Git root. It sends tracked edits and nonignored new files to
 an isolated snapshot, queues across agents, and returns artifacts outside the
-checkout. Use `dev-remote lint`, `dev-remote test`, or provide an explicit command:
+checkout. Li is preferred. On Fi, the runner automatically routes one unforwarded
+lint, test or typecheck job locally when Li's eligible slots are busy and Fi has
+at least 12 GiB available. Chrome always runs on Li. Keep using the same commands.
+Use `dev-remote lint`, `dev-remote test`, or provide an explicit command:
 `dev-remote test bun test path/to/test.ts`. Ignored files, secrets and local databases
 are not copied. Explicitly generate required ignored build outputs in the job.
 
@@ -16,7 +19,8 @@ directory. Test real Google Chrome (`channel: 'chrome'`), not Firefox. Custom br
 scripts must use visible Chrome on Li workspace 1, with the managed launch options, and write evidence to DEV_RUNNER_ARTIFACTS.
 Smoke screenshots do not prove application interaction correctness.
 
-Use `dev-remote status` and `dev-remote cancel JOB_ID` to inspect or stop owned jobs.
+Use `dev-remote status` for live jobs, `dev-remote status --all` for retained
+history and `dev-remote cancel JOB_ID` to stop owned jobs.
 Never silently fall back to local browsers when Li is unavailable. Do not start
 local Chrome MCP for project testing or leave idle browser sessions running.
 For checks requiring local state or non-Bun tooling, use `dev-check COMMAND ...`;

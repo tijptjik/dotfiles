@@ -67,6 +67,13 @@ else
 end
 
 
+{% if hostname in ["fi", "li"] -%}
+if user_units_need_reload; or unit_needs_enable_now dev-runner-prune.timer
+    systemctl --user daemon-reload; or exit $status
+    systemctl --user enable --now dev-runner-prune.timer; or exit $status
+end
+{% endif -%}
+
 # Weekly full maintenance owns package updates; its pinned Telegram status records outcomes.
 if user_units_need_reload; or unit_needs_enable_now tjikup-weekly.timer
     systemctl --user daemon-reload; or exit $status

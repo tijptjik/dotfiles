@@ -4,20 +4,14 @@ umask 077
 export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
 action=${1:-}; id=${2:-}
 base=$HOME/.cache/dotjik-runner/jobs
-if [[ $action == status ]]; then
-    printf '%-24s %-12s %-8s %s\n' JOB STATE KIND AGE_SECONDS
-    found=0
-    for directory in "$base"/job-*; do
-        [[ -f $directory/state ]] || continue
-        read -r state kind since < "$directory/state"
-        if ! systemctl --user is-active --quiet "dev-runner-${directory##*/}.service"; then
-            state="inactive/$state"
-        fi
-        printf '%-24s %-12s %-8s %s\n' "${directory##*/}" "$state" "$kind" "$(( $(date +%s) - since ))"
-        found=1
-    done
-    (( found )) || echo 'No retained jobs. A local dev-check may still own the shared lock.'
-    exit
+# Never infer inactivity from a failed user bus query.
+inactive() {
+    local state
+    state=$(systemctl --user show -P ActiveState "dev-runner-$1.service") || return 1
+    [[ $state == inactive || $state == failed ]]
+}
+if [[ $action == status || $action == prune ]]; then
+    exec "$HOME/.local/bin/dev-runner-maintenance" "$@"
 fi
 [[ $id =~ ^job-[a-zA-Z0-9]+$ ]] || { echo 'Invalid runner job ID' >&2; exit 64; }
 job=$base/$id
@@ -35,8 +29,8 @@ case "$action" in
         touch "$job/artifacts/cancelled"
         exec systemctl --user stop "$unit" ;;
     remove)
-        if systemctl --user is-active --quiet "$unit"; then
-            echo 'Cannot remove an active job' >&2; exit 75
+        if ! inactive "$id"; then
+            echo 'Cannot confirm job is inactive' >&2; exit 75
         fi
         rm -rf -- "$job"
         exit ;;
@@ -52,6 +46,14 @@ case "$kind" in
 esac
 [[ $port =~ ^[0-9]{1,5}$ ]] && (( port < 65536 )) || exit 64
 [[ -d $job/source && -f $job/command ]] || exit 66
+extra=false
+cpu=200%
+if [[ $(hostname -s) == fi ]]; then
+    [[ $kind != chrome && $port == 0 ]] || exit 64
+    cpu=400%
+elif [[ $kind == lint || $kind == test || $kind == chrome && $(hostname -s) == li ]]; then
+    extra=true
+fi
 if [[ $action == run ]]; then
     # Sample from outside the job cgroup so an OOM kill cannot erase evidence.
     # Counters are cumulative; timestamped samples support interval deltas.
@@ -112,7 +114,7 @@ if [[ $action == run ]]; then
     systemd-run --user --quiet --wait --pipe --collect --service-type=exec \
         --unit="$unit" --slice=app-devrunner.slice --expand-environment=no \
         -p "MemoryHigh=$high" -p "MemoryMax=$maximum" -p MemorySwapMax=256M \
-        -p CPUQuota=200% -p TasksMax=512 -p OOMPolicy=kill \
+        -p "CPUQuota=$cpu" -p TasksMax=512 -p OOMPolicy=kill \
         -p RuntimeMaxSec=65min -p TimeoutStopSec=10s -p KillMode=control-group \
         -- "$HOME/.local/bin/dev-runner-worker" execute "$id" "$kind" "$port" || rc=$?
     journalctl --user -u "$unit" --no-pager -o short-iso -n 25 > "$job/artifacts/service.log" 2>/dev/null || true
@@ -138,9 +140,7 @@ phase queued
 exec 9>"$XDG_RUNTIME_DIR/dotjik-dev-check.lock"
 slot=primary
 poll_seconds=15
-extra=false
-if [[ $kind == lint || $kind == test || $kind == chrome && $(hostname -s) == li ]]; then
-    extra=true
+if $extra; then
     exec 8>"$XDG_RUNTIME_DIR/dotjik-dev-check-extra.lock"
     poll_seconds=2
 fi

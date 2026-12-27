@@ -6354,6 +6354,29 @@
     "group": "base"
   },
   {
+    "path": "{{ user.home }}/.config/systemd/user/dev-runner-prune.service",
+    "when": "hostname in [\"fi\", \"li\"]",
+    "kind": "file",
+    "source": "files/.config/systemd/user/dev-runner-prune.service",
+    "mode": "0644",
+    "group": "base"
+  },
+  {
+    "path": "{{ user.home }}/.config/systemd/user/dev-runner-prune.timer",
+    "when": "hostname in [\"fi\", \"li\"]",
+    "kind": "file",
+    "source": "files/.config/systemd/user/dev-runner-prune.timer",
+    "mode": "0644",
+    "group": "base"
+  },
+  {
+    "path": "{{ user.home }}/.local/bin/dev-runner-maintenance",
+    "kind": "file",
+    "source": "files/.local/bin/dev-runner-maintenance",
+    "mode": "0755",
+    "group": "base"
+  },
+  {
     "path": "{{ user.home }}/.local/bin/dev-remote",
     "kind": "file",
     "source": "files/.local/bin/dev-remote",

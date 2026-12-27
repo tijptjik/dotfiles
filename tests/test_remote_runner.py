@@ -18,14 +18,14 @@ class RemoteRunnerTests(unittest.TestCase):
         self.home = Path(self.tmp.name)
         self.bin = self.home / '.local/bin'
         self.bin.mkdir(parents=True)
-        for name in ('dev-runner-worker', 'dev-check', 'dev-remote'):
+        for name in ('dev-runner-worker', 'dev-runner-maintenance', 'dev-check', 'dev-remote'):
             shutil.copy2(FILES / '.local/bin' / name, self.bin / name)
         shutil.copytree(FILES / '.local/share/dev-runner', self.home / '.local/share/dev-runner')
         self.env = {**os.environ, 'HOME': str(self.home), 'XDG_RUNTIME_DIR': str(self.home),
                     'XDG_STATE_HOME': str(self.home / 'state'),
                     'PATH': str(self.bin) + ':' + os.environ['PATH']}
         self.env.pop('DOTJIK_DEV_CHECK', None)
-        self.script('systemctl', 'exit 3')
+        self.script('systemctl', 'echo inactive')
         self.script('hostname', 'echo li')
         self.script('journalctl', 'exit 0')
 
@@ -223,7 +223,7 @@ exit 0""")
         self.script('systemctl', 'exit 0')
         self.assertEqual(self.worker('remove', 'job-test').returncode, 75)
         self.assertTrue(job.exists())
-        self.script('systemctl', 'exit 3')
+        self.script('systemctl', 'echo inactive')
         self.assertEqual(self.worker('remove', 'job-test').returncode, 0)
         self.assertFalse(job.exists())
 
@@ -293,13 +293,42 @@ exit 23'''
     def test_status_distinguishes_queued_running_and_inactive(self):
         job = self.job()
         (job / 'state').write_text('queued test 100\n')
-        self.script('systemctl', 'exit 0')
+        self.script('systemctl', 'echo dev-runner-job-test.service loaded active running')
         result = self.worker('status')
         self.assertIn('queued', result.stdout)
         (job / 'state').write_text('running chrome 100\n')
         self.assertIn('running', self.worker('status').stdout)
-        self.script('systemctl', 'exit 3')
-        self.assertIn('inactive/running', self.worker('status').stdout)
+        self.script('systemctl', 'echo inactive')
+        self.assertNotIn('job-test', self.worker('status').stdout)
+        self.assertIn('inactive/running', self.worker('status', '--all').stdout)
+        self.script('systemctl', 'exit 1')
+        self.assertNotEqual(self.worker('status').returncode, 0)
+        self.assertEqual(self.worker('remove', 'job-test').returncode, 75)
+
+    def test_prune_protects_recent_active_unknown_and_artifacts(self):
+        old = time.time() - 8 * 86400
+        for name in ('old', 'active', 'unknown', 'recent', 'freshstate', 'upload'):
+            job = self.job('job-' + name)
+            (job / 'artifacts/result').write_text('saved')
+            (job / 'source/input').write_text('snapshot')
+            if name != 'upload':
+                (job / 'state').write_text('queued test 1')
+            if name != 'recent':
+                for path in [*job.iterdir(), job]:
+                    os.utime(path, (old, old))
+            if name == 'freshstate':
+                (job / 'state').write_text('finished-0 test 2')
+        self.script('systemctl', '''case "$*" in
+            *job-active.service) echo active ;;
+            *job-unknown.service) exit 1 ;;
+            *) echo inactive ;;
+        esac''')
+        result = self.worker('prune')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for path in job.parent.iterdir():
+            self.assertEqual((path / 'source').exists(), path.name not in ('job-old', 'job-upload'))
+            self.assertEqual((path / 'artifacts/result').read_text(), 'saved')
+        self.assertEqual(self.worker('prune').stdout, '')
 
     def test_outcomes_distinguish_oom_cancellation_and_failure(self):
         for suffix, log, code, cancelled, expected in (
@@ -318,3 +347,54 @@ exit 23'''
             self.assertEqual(result.returncode, 130 if cancelled else code)
             self.assertIn('outcome=' + expected, (job / 'artifacts/outcome.txt').read_text())
             self.assertIn('memory_max=6G', (job / 'artifacts/outcome.txt').read_text())
+
+    def test_fi_overflow(self):
+        import fcntl
+        self.script('hostname', 'echo fi')
+        self.script('awk', 'exit 0')
+        self.script('dev-runner-ssh', """[[ ${!#} == "bash -c "* ]] || exit 42
+export XDG_RUNTIME_DIR="$HOME/li"
+exec bash -c "${!#}" """)
+        self.script('systemd-run', """echo "$@" > "$HOME/limits"
+while [[ $1 != -- ]]; do shift; done; shift; exec "$@" """)
+        repo = self.home / 'repo'
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Test', '-c',
+                        'user.email=test@example.invalid', '-c', 'commit.gpgsign=false',
+                        'commit', '--allow-empty', '-qm', 'fixture'], check=True)
+        (repo / 'input').write_text('snapshot')
+        (repo / '.env').write_text('private')
+        li = self.home / 'li'
+        li.mkdir()
+
+        def submit(kind, expected):
+            result = subprocess.run([str(self.bin / 'dev-remote'), kind, 'bash', '-ec',
+                                     'test ! -e .env; cp input "$DEV_RUNNER_ARTIFACTS/result"; exit 23'],
+                                    cwd=repo, env=self.env, capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, expected, result.stderr + result.stdout)
+            self.assertIn('host: ' + ('fi' if expected == 23 else 'li'), result.stderr)
+
+        submit('typecheck', 42)
+        with (li / 'dotjik-dev-check.lock').open('w') as primary, (
+                li / 'dotjik-dev-check-extra.lock').open('w') as extra:
+            fcntl.flock(primary, fcntl.LOCK_EX)
+            submit('test', 42)
+            submit('typecheck', 23)
+            self.assertIn('CPUQuota=400%', (self.home / 'limits').read_text())
+            self.assertIn('MemoryMax=6G', (self.home / 'limits').read_text())
+            fcntl.flock(extra, fcntl.LOCK_EX)
+            submit('lint', 23)
+            submit('test', 23)
+            with (self.home / 'dotjik-overflow.lock').open('w') as reserved:
+                fcntl.flock(reserved, fcntl.LOCK_EX)
+                submit('test', 42)
+            self.script('awk', 'exit 1')
+            submit('typecheck', 42)
+        self.script('awk', 'exit 0')
+        self.script('dev-runner-ssh', '[[ ${!#} != "bash -c "* ]] || exit 255; exit 42')
+        submit('typecheck', 42)
+        results = list((self.home / 'state/dev-runner/results').glob('*/artifacts/result'))
+        self.assertEqual([p.read_text() for p in results], ['snapshot'] * 3)
+        self.assertEqual(self.worker('prepare', 'job-browser').returncode, 0)
+        (self.home / '.cache/dotjik-runner/jobs/job-browser/command').touch()
+        self.assertEqual(self.worker('run', 'job-browser', 'chrome', '4173').returncode, 64)

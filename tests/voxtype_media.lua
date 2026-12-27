@@ -5,6 +5,10 @@ local function scenario(players, failed, stop_with_shortcut)
     io.popen = function(command)
         local result
         if command:find('voxtype status', 1, true) then result = state .. '\n'
+        elseif command:find(" && printf paused", 1, true) then
+            local pause = assert(command:match("^(.- pause) "))
+            table.insert(commands, pause)
+            result = pause == "playerctl --player='" .. (failed or '') .. "' pause" and '' or 'paused'
         elseif command:find('--list-all', 1, true) then
             local names = {}
             for _, player in ipairs(players) do table.insert(names, player[1]) end
@@ -21,8 +25,8 @@ local function scenario(players, failed, stop_with_shortcut)
         if command:find('voxtype record toggle', 1, true) then
             state = state == 'idle' and 'recording' or 'idle'
         end
-        if failed and command:find("--player='" .. failed .. "' pause", 1, true) then return nil end
-        return true
+        -- Hyprland reaps the child even when the command succeeded.
+        return nil, 'No child processes', 10
     end
     io.open = function(path, mode)
         assert(path == '/tmp/voxtype_music_paused')

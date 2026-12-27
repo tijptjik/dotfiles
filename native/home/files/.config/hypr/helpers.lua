@@ -172,8 +172,9 @@ function helpers.toggle_voxtype()
     local paused_players = {}
     for player in command_output("playerctl --list-all"):gmatch("[^\r\n]+") do
         if command_output(player_command(player, "status")):match("^Playing") ~= nil then
-            local ok = os.execute(player_command(player, "pause"))
-            if ok == true or ok == 0 then
+            -- Hyprland can reap the child before os.execute gets its exit status.
+            -- Let the shell confirm success through stdout instead.
+            if command_output(player_command(player, "pause") .. " >/dev/null 2>&1 && printf paused") == "paused" then
                 table.insert(paused_players, player)
             end
         end

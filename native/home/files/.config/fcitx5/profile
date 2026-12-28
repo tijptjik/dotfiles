@@ -44,7 +44,7 @@ Name=Default
 # Layout
 Default Layout=us
 # Default Input Method
-DefaultIM=pinyin
+DefaultIM=quick-classic
 
 [Groups/2/Items/0]
 # Name

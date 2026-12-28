@@ -179,6 +179,26 @@
     },
     {
       "kind": "file",
+      "path": "/etc/pki/rpm-gpg/RPM-GPG-KEY-plenty",
+      "source": "files/pki/rpm-gpg/RPM-GPG-KEY-plenty",
+      "mode": "0644",
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "kind": "file",
+      "path": "/etc/yum.repos.d/plenty.repo",
+      "source": "files/yum.repos.d/plenty.repo",
+      "mode": "0644",
+      "uid": 0,
+      "gid": 0
+    },
+    {
+      "kind": "absent",
+      "path": "/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:paolino:zapfast.repo"
+    },
+    {
+      "kind": "file",
       "path": "/etc/yum.repos.d/firefoxpwa.repo",
       "mode": "0644",
       "uid": 0,

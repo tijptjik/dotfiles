@@ -15,6 +15,8 @@ class PackageScripts(unittest.TestCase):
         context = json.loads((ROOT / 'native/tasks/data.json').read_text())['packages']
         installer = json.loads((ROOT / 'native/tasks/assets/system/data/packages.json').read_text())['packages']
         self.assertEqual(context, installer)
+        self.assertIn('zapfast', context['client']['rpm'])
+        self.assertNotIn('paolino/zapfast', context['client']['copr'])
         for package in ('meson', 'yazi', 'zoxide'):
             self.assertIn(package, context['common']['rpm'])
 

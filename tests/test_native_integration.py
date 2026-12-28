@@ -29,3 +29,25 @@ class NativeIntegrationTests(unittest.TestCase):
                     self.assertEqual(result.returncode,0,result.stderr)
                     if attempt:self.assertIn('SKIP: 0 changed,',result.stdout)
                 self.assertFalse((destination/'etc/fstab').exists() and host=='si')
+                repo = destination/'etc/yum.repos.d/plenty.repo'
+                key = destination/'etc/pki/rpm-gpg/RPM-GPG-KEY-plenty'
+                self.assertEqual(repo.exists(), host != 'si')
+                self.assertEqual(key.exists(), host != 'si')
+                if host != 'si':
+                    self.assertIn({
+                        'kind': 'absent',
+                        'path': '/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:paolino:zapfast.repo',
+                    }, spec['entries'])
+                    import configparser
+                    import hashlib
+                    config = configparser.ConfigParser()
+                    config.read(repo)
+                    plenty = config['plenty']
+                    self.assertEqual(plenty['baseurl'], 'https://pkgs.plenty.is/rpm')
+                    self.assertTrue(plenty.getboolean('enabled'))
+                    self.assertTrue(plenty.getboolean('repo_gpgcheck'))
+                    self.assertEqual(plenty['includepkgs'], 'zapfast')
+                    self.assertEqual(plenty['gpgkey'], 'file:///etc/pki/rpm-gpg/RPM-GPG-KEY-plenty')
+                    # https://zapfast.rocks/install pins B0B95BF2B3E883399AD408210F7B5D50F63E25E8.
+                    self.assertEqual(hashlib.sha256(key.read_bytes()).hexdigest(),
+                                     '79b5bfa052496c29aaed83b931d67de3460cb039a555c988ed7d592e195b6203')

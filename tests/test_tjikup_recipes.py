@@ -18,8 +18,13 @@ class RecipeTests(unittest.TestCase):
         return [json.loads(p.read_text()) for p in [ROOT/'tjikup.json',ROOT/'tjikup/recipes.json',SYSTEM/'tjikup/recipes.json']]
 
     def test_capture_commit_is_exact_and_complete(self):
-        policy=next(r['autocommit'] for r in self.documents()[0]['recipes'] if 'autocommit' in r)
-        self.assertEqual(set(policy['files']),{p['source'] for p in json.loads((ROOT/'tjikup/capture.json').read_text())})
+        policy = next(r['autocommit'] for r in self.documents()[0]['recipes'] if r['id'] == 'capture:commit')
+        captures = json.loads((ROOT / 'tjikup/capture.json').read_text())
+        # The managed Telegram launcher is explicitly enrolled outside capture.json.
+        launcher = 'files/.local/share/applications/org.telegram.desktop._3e485da34fc040f9218e3891ecde1e6c.desktop'
+        entries = json.loads((ROOT / 'native/home/files.json').read_text())
+        self.assertIn(launcher, {entry.get('source') for entry in entries})
+        self.assertCountEqual(policy['files'], [p['source'] for p in captures] + ['native/home/' + launcher])
 
     @unittest.skipUnless(BINARY.is_file() and shutil.which('fish'), 'build Rust tjikup first')
     def test_all_templates_render_and_parse_for_fi_li_si(self):

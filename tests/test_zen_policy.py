@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 import unittest
 
+from managed_files_support import UNCHANGED_REPORT
+
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / 'native/home/files/.config/zen/close-last-regular-tab.sys.mjs'
 
@@ -101,12 +103,12 @@ assert.equal(closed,1,'a newly opened tab must prevent deferred window closure')
                     path.write_text(json.dumps(manifest))
                     destination = policy / 'root'
                     destination.mkdir()
-                    command = [binary, 'files', 'apply', '--manifest', str(path), '--state-dir', str(policy/'state'), '--root', str(destination)]
+                    command = [binary, 'files', 'apply', '--workflow-output', '--manifest', str(path), '--state-dir', str(policy/'state'), '--root', str(destination)]
                     for attempt in range(2):
                         result = subprocess.run(command, capture_output=True, text=True)
                         self.assertEqual(result.returncode, 0, result.stderr)
                         if attempt:
-                            self.assertIn('SKIP: 0 changed,', result.stdout)
+                            self.assertRegex(result.stdout, UNCHANGED_REPORT)
                 self.assertEqual((tmp/'home/root'/home['context']['user']['home'].lstrip('/')/'.config/zen/close-last-regular-tab.sys.mjs').read_bytes(), MODULE.read_bytes())
         loaders = [(ROOT/f'system/native/{host}/files/zen/config.js').read_bytes() for host in ['fi','li','si']]
         self.assertTrue(all(loader == loaders[0] for loader in loaders))

@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 import unittest
 
+from managed_files_support import UNCHANGED_REPORT
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = os.environ.get(
     "TJIKUP_BINARY", str(Path.home() / "code/tjikos/apps/tjikup/target/debug/tjikup")
@@ -41,7 +43,7 @@ class RuntjikAmoCredentialTests(unittest.TestCase):
                 destination = root / "destination"
                 destination.mkdir()
                 command = [
-                    BINARY, "files", "apply", "--manifest", str(manifest),
+                    BINARY, "files", "apply", "--workflow-output", "--manifest", str(manifest),
                     "--state-dir", str(root / "state"), "--root", str(destination),
                 ]
                 env = {**os.environ, "BWS_ACCESS_TOKEN": "synthetic", "HOME": str(root),
@@ -51,7 +53,7 @@ class RuntjikAmoCredentialTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertNotIn(value, result.stdout + result.stderr)
                     if attempt:
-                        self.assertIn("SKIP: 0 changed,", result.stdout)
+                        self.assertRegex(result.stdout, UNCHANGED_REPORT)
                 output = destination / "fixture/home/.config/runtjik/amo.env"
                 self.assertEqual(output.exists(), host == "fi")
                 if host == "fi":
@@ -70,7 +72,7 @@ class RuntjikAmoCredentialTests(unittest.TestCase):
                     grouped = subprocess.run(command + ["--group", "runtjik-amo"],
                                              capture_output=True, text=True, env=env)
                     self.assertEqual(grouped.returncode, 0, grouped.stderr)
-                    self.assertIn("SKIP: 0 changed,", grouped.stdout)
+                    self.assertRegex(grouped.stdout, UNCHANGED_REPORT)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ import tempfile
 import time
 import unittest
 
+from managed_files_support import UNCHANGED_REPORT
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ROOT / 'native/home/files'
 BIN = FILES / '.local/bin'
@@ -175,7 +177,7 @@ class DevelopmentResourceTests(unittest.TestCase):
                 path.write_text(json.dumps(manifest))
                 dest = policy / 'destination'
                 dest.mkdir()
-                cmd = [binary, 'files', 'apply', '--manifest', str(path),
+                cmd = [binary, 'files', 'apply', '--workflow-output', '--manifest', str(path),
                        '--state-dir', str(policy / 'state'), '--root', str(dest)]
                 result = subprocess.run(cmd, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -186,4 +188,4 @@ class DevelopmentResourceTests(unittest.TestCase):
                 path.write_text(json.dumps(manifest))
                 result = subprocess.run(cmd, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn('SKIP: 0 changed,', result.stdout)
+                self.assertRegex(result.stdout, UNCHANGED_REPORT)

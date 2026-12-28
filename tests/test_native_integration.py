@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+
+from managed_files_support import UNCHANGED_REPORT
 ROOT=Path(__file__).resolve().parents[1]
 class NativeIntegrationTests(unittest.TestCase):
     def test_system_manifests_apply_idempotently_in_isolation(self):
@@ -22,12 +24,13 @@ class NativeIntegrationTests(unittest.TestCase):
                     source.write_text('SYNTHETIC-ENCRYPTED-CONTENT')
                 (policy/'manifest.json').write_text(json.dumps(spec))
                 destination=root/'destination';destination.mkdir()
-                command=[binary,'files','apply','--manifest',str(policy/'manifest.json'),
+                command=[binary,'files','apply','--workflow-output', '--manifest',str(policy/'manifest.json'),
                          '--state-dir',str(root/'state'),'--root',str(destination)]
                 for attempt in range(2):
                     result=subprocess.run(command,capture_output=True,text=True)
                     self.assertEqual(result.returncode,0,result.stderr)
-                    if attempt:self.assertIn('SKIP: 0 changed,',result.stdout)
+                    if attempt:
+                        self.assertRegex(result.stdout, UNCHANGED_REPORT)
                 self.assertFalse((destination/'etc/fstab').exists() and host=='si')
                 repo = destination/'etc/yum.repos.d/plenty.repo'
                 key = destination/'etc/pki/rpm-gpg/RPM-GPG-KEY-plenty'

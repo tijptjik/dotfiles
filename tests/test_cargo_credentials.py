@@ -9,6 +9,8 @@ import tempfile
 import tomllib
 import unittest
 
+from managed_files_support import UNCHANGED_REPORT
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = os.environ.get("TJIKUP_BINARY", "/home/io/code/tjikos/apps/tjikup/target/debug/tjikup")
 SECRET_ID = "00000000-0000-4000-8000-000000000123"
@@ -44,7 +46,7 @@ class CargoCredentialTests(unittest.TestCase):
         manifest.write_text(json.dumps(spec))
         destination = root / "destination"
         destination.mkdir()
-        command = [BINARY, "files", "apply", "--manifest", str(manifest),
+        command = [BINARY, "files", "apply", "--workflow-output", "--manifest", str(manifest),
                    "--state-dir", str(root / "state"), "--root", str(destination),
                    "--group", "cargo-registry"]
         env = {**os.environ, "BWS_ACCESS_TOKEN": "synthetic", "XDG_CACHE_HOME": str(root / "cache"),
@@ -61,7 +63,7 @@ class CargoCredentialTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertNotIn(value, result.stdout + result.stderr)
                     if attempt:
-                        self.assertIn("SKIP: 0 changed,", result.stdout)
+                        self.assertRegex(result.stdout, UNCHANGED_REPORT)
                 self.assertEqual(output.exists(), host != "si")
                 if host != "si":
                     self.assertEqual(output.stat().st_mode & 0o777, 0o600)

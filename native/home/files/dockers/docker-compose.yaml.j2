@@ -790,8 +790,6 @@ services:
       MYSQL_DATABASE: booklore
       MYSQL_USER: booklore
       MYSQL_PASSWORD: {{ secret("3346efb5-9036-417a-a4ae-b3cb00a7011c") | compose_quote }}
-    ports:
-      - {{ ports.mariadb }}:{{ ports.mariadb }}
     volumes:
       - /appData/mariadb/config:/config:z
 

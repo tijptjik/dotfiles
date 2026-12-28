@@ -1,5 +1,5 @@
 digraph plan {
- graph [rankdir=TB, bgcolor="#f8fafc", pad="0.35", nodesep="0.45", ranksep="0.55", fontname="DejaVu Sans", labelloc=t, label="si / fi — Redundancy & backup plan\nConfigured schedules · HKT · 21 October 2026", fontsize=23];
+ graph [rankdir=TB, bgcolor="#f8fafc", pad="0.35", nodesep="0.45", ranksep="0.55", fontname="DejaVu Sans", labelloc=t, label="si / fi — Redundancy & backup plan\nConfigured schedules · HKT · 28 December 2026", fontsize=23];
  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.20,0.14", color="#94a3b8", fontcolor="#0f172a"];
  edge [fontname="DejaVu Sans", fontsize=10, color="#64748b", arrowsize=0.75];
  subgraph cluster_si {
@@ -20,7 +20,7 @@ digraph plan {
  }
  subgraph cluster_fi {
   label="fi · independent computer"; fontsize=18; color="#0d9488"; style=rounded;
-  offsite [fillcolor="#ccfbf1", color="#0d9488", label="INDEPENDENT ENCRYPTED Restic REPOSITORY\n~/.local/share/si-app-backups/repository\nfi pulls retained snapshots Sunday 06:00\nDaily 10:00 freshness check + missed-copy catch-up\n2 MiB/s transfer cap · full repository data verification"];
+  offsite [fillcolor="#ccfbf1", color="#0d9488", label="INDEPENDENT ENCRYPTED Restic REPOSITORY\nfiX:/BACKUP/si-app-backups\nfi pulls retained snapshots Sunday 06:00\nDaily 10:00 freshness check + missed-copy catch-up\n2 MiB/s transfer cap · full repository data verification"];
   offnote [fillcolor="#fff7ed", color="#f59e0b", label="Geographically offsite only when fi is elsewhere\nWeekly copy can lag by about a week if runs succeed\nFailed/offline runs increase that gap"];
   offsite -> offnote [style=dashed, arrowhead=none];
  }

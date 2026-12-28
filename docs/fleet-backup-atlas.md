@@ -15,8 +15,8 @@ Schedules use HKT. Timer jobs run under each host's user systemd manager.
 
 | ID | Location | Meaning in this setup |
 | --- | --- | --- |
-| `fi` | Desktop | Local working folders; independent Si application repository on the main/home filesystem |
-| `fiX` | Secondary desktop SSD | Cloudflare Restic repository; distinct from Fi's server-application copy |
+| `fi` | Desktop | Local working folders and backup status |
+| `fiX` | Secondary desktop SSD | Separate Restic repositories for Cloudflare and Si application backups |
 | `li` | Laptop | Local working folders; private-backup fallback when Fi has not succeeded that day |
 | `si` | Server | Applications, storage and recovery jobs |
 | `siS` | Server storage pool | Five mergerfs data disks; private client repositories and public collections |
@@ -32,7 +32,7 @@ The server's application repository is at
 `/mnt/data/disk42/.recovery-preservation/app-backups/repository`. It is a recovery
 area on a data disk, excluded from parity; the diagram does not depict an extra
 physical disk. The independent copy lives at
-`fi:~/.local/share/si-app-backups/repository`, **not on `fiX`**.
+`fiX:/BACKUP/si-app-backups`.
 
 ## Content icons and coverage
 

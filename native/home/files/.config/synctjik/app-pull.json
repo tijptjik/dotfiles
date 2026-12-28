@@ -1,7 +1,10 @@
 {
   "state": "${HOME}/.local/share/si-app-backups",
+  "mounts": {
+    "/run/media/io/E84A8D8F4A8D5B68": "E84A8D8F4A8D5B68"
+  },
   "restic": {
-    "repository": "${HOME}/.local/share/si-app-backups/repository",
+    "repository": "/run/media/io/E84A8D8F4A8D5B68/BACKUP/si-app-backups",
     "password": "${HOME}/.config/si-app-backup/local-password",
     "cache": "${HOME}/.local/share/si-app-backups/cache",
     "host": "si",

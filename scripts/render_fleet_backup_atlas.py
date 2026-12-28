@@ -117,8 +117,8 @@ def render():
     text(1752, 233, "Grouped cards indicate ownership / containment, not a copy", 17, MUTED, anchor="end")
     for x in (40, 620, 1200):
         rect(x, 253, 560, 292)
-    place(64, 274, "desktop", "fi", "Desktop", "Main disk: work + independent Si app copy")
-    place(93, 353, "disk", "fiX", "Secondary desktop SSD", "Cloudflare Restic destination", GREEN)
+    place(64, 274, "desktop", "fi", "Desktop", "Local work + backup status")
+    place(93, 353, "disk", "fiX", "Secondary desktop SSD", "Cloudflare + Si app repositories", GREEN)
     PARTS.append('<path d="M80 324v46h8" fill="none" stroke="#A9BAC9" stroke-width="2"/>')
     place(64, 450, "laptop", "li", "Laptop", "Local work + fallback private-file backup")
     place(644, 274, "server", "si", "Server", "Applications + local recovery repository")
@@ -149,7 +149,7 @@ def render():
     arrow(353, 613, 933, "export + snapshot")
     node(637, 908, "disk", "si · disk42 recovery", "Daily • 7D / 4W • outside parity", GREEN)
     arrow(1025, 1310, 933, "Restic copy")
-    node(1330, 908, "desktop", "fi · main disk", "Weekly + daily catch-up", GREEN)
+    node(1330, 908, "disk", "fiX · secondary SSD", "Weekly + daily catch-up", GREEN)
 
     lane(999, "C", "Dotfiles LFS + cloud recovery", "Selected config / state / secrets; R2 also holds public assets")
     node(72, 1052, "archive", "fi + li + si", "Selected device folders")

@@ -71,6 +71,10 @@ class ProtectionRouting(unittest.TestCase):
         self.assertEqual([(s['tag'],s['source'],s['name']) for s in drive['sources']], [('private-archives','type-drive:private/archives','archives'),('gsuite','type-drive:GSUITE','gsuite')])
         self.assertEqual([drive['restic']['keep_'+x] for x in ['daily','weekly','monthly']],[1,1,1])
         pull=json.loads((home/'app-pull.json').read_text())
+        cloudflare = json.loads((home / 'cloudflare.json').read_text())
+        mount = cloudflare['mount_point']
+        self.assertEqual(pull['mounts'], {mount: cloudflare['mount_uuid']})
+        self.assertEqual(pull['restic']['repository'], mount + '/BACKUP/si-app-backups')
         self.assertEqual([pull[x] for x in ['copy_attempts','retry_seconds','limit_download','copy_max_hours','health_max_hours','weekly_offset_seconds','weekly_weekday','weekly_hour']],[3,10,2048,36,24,28800,0,6])
         snap=json.loads((NATIVE/'si-snapraid-maintenance/config.json').read_text())
         self.assertEqual(snap['max_removed'],200)

@@ -87,7 +87,9 @@ Server staging:
 
 Server encryption key: `/etc/si-app-backup/password` (root-only).
 
-Computer repository: `~/.local/share/si-app-backups/repository`.
+Computer repository on fiX (secondary SSD): `/run/media/io/E84A8D8F4A8D5B68/BACKUP/si-app-backups`.
+Synctjik checks the mounted UUID and write access before copying or checking freshness. The cache, lock and receipts stay under `~/.local/share/si-app-backups` on Fi.
+
 Computer keys: `~/.config/si-app-backup/server-password` and `local-password` (owner-only). They are not committed to the dotfile repositories. Keep another secure copy of the keys in a password manager: the encrypted repositories cannot be recovered without them.
 
 Status receipts:
@@ -110,7 +112,7 @@ On this computer:
 systemctl --user status si-app-backup-pull.timer
 journalctl --user -u si-app-backup-pull.service -n 40 --no-pager
 systemctl --user start --no-block si-app-backup-pull.service
-restic -r ~/.local/share/si-app-backups/repository -p ~/.config/si-app-backup/local-password snapshots
+restic -r /run/media/io/E84A8D8F4A8D5B68/BACKUP/si-app-backups -p ~/.config/si-app-backup/local-password snapshots
 ```
 
 ## Restore safely
@@ -118,7 +120,7 @@ restic -r ~/.local/share/si-app-backups/repository -p ~/.config/si-app-backup/lo
 Restore to an empty temporary directory first, never directly over a live database:
 
 ```fish
-sudo restic -r ~/.local/share/si-app-backups/repository -p ~/.config/si-app-backup/local-password restore latest --target /tmp/si-app-restore --verify --exclude-xattr security.selinux
+sudo restic -r /run/media/io/E84A8D8F4A8D5B68/BACKUP/si-app-backups -p ~/.config/si-app-backup/local-password restore latest --target /tmp/si-app-restore --verify --exclude-xattr security.selinux
 ```
 
 The rehearsal excludes SELinux labels because the destination machine applies its own policy. After installing files into their real service paths, apply the appropriate labels with `restorecon`; other file contents and metadata remain in the backup.
